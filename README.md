@@ -15,11 +15,11 @@ Aplicação mobile do CEOS, construída com React Native e Expo. O projeto `Ceos
 ```bash
 cd CeosApp
 npm ci --legacy-peer-deps
-copy .env.example .env
-npx.cmd expo start --clear
+Copy-Item .env.example .env
+npx.cmd expo start --clear --lan --port 8082
 ```
 
-No Android Emulator, os valores padrão `http://10.0.2.2:8081` e `http://10.0.2.2:8080` alcançam os backends locais. Em um aparelho físico ou Expo Go, substitua ambos por um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico.
+No Android Emulator, os valores padrão `http://10.0.2.2:8081` e `http://10.0.2.2:8080` alcançam os backends locais. Em um aparelho físico ou Expo Go, substitua ambos por um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico. O Expo usa a porta `8082` neste projeto porque a `8081` já pertence à LoginAPICeos.
 
 No terminal do Expo: pressione `a` para Android, `i` para iOS (macOS/Xcode) ou leia o QR Code pelo Expo Go. Execute os backends LoginAPICeos e MathAPI antes de testar operações remotas.
 
