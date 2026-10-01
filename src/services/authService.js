@@ -1,0 +1,33 @@
+import { loginApiUrl } from '../config/env';
+import { request } from './apiClient';
+
+const mobileHeaders = { 'X-CEOS-Client': 'mobile' };
+
+export const authService = {
+  login(email, senha) {
+    return request(`${loginApiUrl}/auth/login`, {
+      method: 'POST',
+      body: { email, senha },
+      headers: mobileHeaders,
+    });
+  },
+  refresh(refreshToken) {
+    return request(`${loginApiUrl}/auth/refresh`, {
+      method: 'POST',
+      body: { refreshToken },
+      headers: mobileHeaders,
+    });
+  },
+  getMe() {
+    return request(`${loginApiUrl}/auth/me`, { auth: true, notifyUnauthorized: false });
+  },
+  logout() {
+    return request(`${loginApiUrl}/auth/logout`, { method: 'POST', auth: true });
+  },
+  register(data) {
+    return request(`${loginApiUrl}/users`, { method: 'POST', body: data });
+  },
+  updateUser(id, data) {
+    return request(`${loginApiUrl}/users/${id}`, { method: 'PATCH', body: data, auth: true });
+  },
+};
