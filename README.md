@@ -1,0 +1,60 @@
+# CeosApp
+
+Aplicação mobile do CEOS, construída com React Native e Expo. O projeto `Ceos` continua sendo o front-end web de referência; esta pasta contém exclusivamente a adaptação mobile, com navegação e interação próprias para Android e iOS.
+
+## Tecnologias
+
+- React Native 0.86 e Expo SDK 57
+- Expo Router para rotas por arquivos e tabs
+- `react-native-safe-area-context` para notch, barra de status e área inferior
+- `expo-secure-store` para access e refresh JWT
+- AsyncStorage para a cópia não sensível do perfil
+
+## Instalação e execução
+
+```bash
+cd CeosApp
+npm ci --legacy-peer-deps
+copy .env.example .env
+npx.cmd expo start --clear
+```
+
+No Android Emulator, os valores padrão `http://10.0.2.2:8081` e `http://10.0.2.2:8080` alcançam os backends locais. Em um aparelho físico ou Expo Go, substitua ambos por um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico.
+
+No terminal do Expo: pressione `a` para Android, `i` para iOS (macOS/Xcode) ou leia o QR Code pelo Expo Go. Execute os backends LoginAPICeos e MathAPI antes de testar operações remotas.
+
+## Organização
+
+```text
+src/
+  app/                 rotas Expo Router; tabs e telas de autenticação
+  components/          controles reutilizáveis e estados de feedback
+  config/              URLs públicas de ambiente
+  constants/           tema visual CEOS
+  contexts/            sessão e usuário autenticado
+  services/            clientes HTTP, autenticação, cálculos e dados pessoais
+```
+
+As tabs oferecem Início, Calculadoras, Histórico e Perfil. Favoritos, funções personalizadas e detalhes de calculadoras são telas empilhadas para não sobrecarregar a navegação inferior.
+
+## APIs e autenticação
+
+- **MathAPI:** usa contratos existentes, incluindo `POST /funcao/:tipo`, `POST /analise/:tipo` e `POST /financeiro/...`.
+- **LoginAPICeos:** usa `/auth`, `/users`, `/historicos`, `/favorites` e `/custom-functions`. O login mobile envia o cabeçalho `X-CEOS-Client: mobile`; a API retorna o par JWT somente neste fluxo, enquanto o front web preserva o fluxo por cookie HttpOnly.
+- O access token e refresh token ficam no SecureStore. O perfil, que não é segredo, é mantido no AsyncStorage. O `AuthContext` restaura a sessão antes de liberar rotas privadas e renova o access token com o refresh token quando necessário.
+
+As variáveis `EXPO_PUBLIC_LOGIN_API_URL` e `EXPO_PUBLIC_MATH_API_URL` são URLs, portanto podem ser expostas no bundle. Não inclua segredos, credenciais nem JWT em variáveis `EXPO_PUBLIC_`.
+
+## Estado atual e próximas evoluções
+
+A base cobre login, cadastro, perfil, funções/combinações/financeiro, histórico, favoritos e listagem de funções personalizadas. Física, química, criação/edição de funções personalizadas e recuperação de senha permanecem preparadas para stories específicas; seus contratos não foram inventados no mobile.
+
+## Verificação
+
+```bash
+npx.cmd expo-doctor
+npx.cmd expo lint
+npx.cmd expo start --clear
+```
+
+O projeto não usa HTML, CSS web, `localStorage` ou `sessionStorage`.
