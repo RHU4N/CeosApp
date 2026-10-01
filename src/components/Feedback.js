@@ -1,0 +1,34 @@
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { colors, shadow } from '../constants/theme';
+
+export function ErrorMessage({ message }) {
+  if (!message) return null;
+  return <View accessibilityRole="alert" style={styles.error}><Text style={styles.errorText}>{message}</Text></View>;
+}
+
+export function ResultCard({ title = 'Resultado', value }) {
+  if (value === null || value === undefined) return null;
+  const rendered = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
+  return <View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View>;
+}
+
+export function LoadingState({ label = 'Carregando...' }) {
+  return <View style={styles.loading}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>{label}</Text></View>;
+}
+
+export function EmptyState({ title, detail }) {
+  return <View style={styles.empty}><Text style={styles.emptyTitle}>{title}</Text>{detail ? <Text style={styles.emptyDetail}>{detail}</Text> : null}</View>;
+}
+
+const styles = StyleSheet.create({
+  error: { backgroundColor: colors.dangerSoft, borderRadius: 10, padding: 12 },
+  errorText: { color: colors.danger, lineHeight: 20 },
+  result: { backgroundColor: colors.successSoft, borderRadius: 14, padding: 16, gap: 6, ...shadow },
+  resultTitle: { color: colors.success, fontSize: 14, fontWeight: '700' },
+  resultValue: { color: colors.text, fontSize: 17, lineHeight: 24 },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 24 },
+  loadingText: { color: colors.muted },
+  empty: { alignItems: 'center', padding: 32, gap: 8 },
+  emptyTitle: { color: colors.text, fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  emptyDetail: { color: colors.muted, textAlign: 'center', lineHeight: 20 },
+});
