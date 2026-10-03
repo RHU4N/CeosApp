@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../components/Screen';
@@ -12,7 +12,6 @@ import { authService } from '../../services/authService';
 export default function ProfileScreen() {
   const { user, logout, updateUser } = useAuth(); const router = useRouter();
   const [nome, setNome] = useState(user?.nome || ''); const [telefone, setTelefone] = useState(user?.telefone || ''); const [saving, setSaving] = useState(false); const [error, setError] = useState('');
-  useEffect(() => { setNome(user?.nome || ''); setTelefone(user?.telefone || ''); }, [user]);
   async function save() { setError(''); if (!nome.trim()) { setError('Informe seu nome.'); return; } setSaving(true); try { const updated = await authService.updateUser(user.id, { nome: nome.trim(), telefone: telefone.trim() }); await updateUser(updated); } catch (nextError) { setError(nextError.message || 'Não foi possível atualizar o perfil.'); } finally { setSaving(false); } }
   function confirmLogout() { Alert.alert('Sair da conta?', 'Os tokens armazenados neste dispositivo serão removidos.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: async () => { await logout(); router.replace('/login'); } }]); }
   return <Screen><KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', default: undefined })}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"><Text style={styles.title}>Perfil</Text><View style={styles.identity}><Text style={styles.initial}>{(user?.nome || 'U').charAt(0).toUpperCase()}</Text><View><Text style={styles.name}>{user?.nome}</Text><Text style={styles.email}>{user?.email}</Text></View></View><View style={styles.card}><Text style={styles.cardTitle}>Informações pessoais</Text><FormInput label="Nome" value={nome} onChangeText={setNome} autoCapitalize="words" editable={!saving} /><FormInput label="Telefone" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" editable={!saving} /><ErrorMessage message={error} /><PrimaryButton title="Salvar alterações" loading={saving} onPress={save} /></View><View style={styles.card}><Text style={styles.cardTitle}>Minha conta</Text><PrimaryButton title="Meus favoritos" variant="outline" onPress={() => router.push('/(app)/favorites')} /><PrimaryButton title="Funções personalizadas" variant="outline" onPress={() => router.push('/(app)/custom-functions')} /><PrimaryButton title="Sair da conta" variant="outline" onPress={confirmLogout} /></View></ScrollView></KeyboardAvoidingView></Screen>;

@@ -8,7 +8,7 @@ import { userDataService } from '../../services/userDataService';
 
 export default function CustomFunctionsScreen() {
   const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false); const [error, setError] = useState('');
-  const load = useCallback(async (refresh = false) => { refresh ? setRefreshing(true) : setLoading(true); try { setItems(await userDataService.getCustomFunctions()); setError(''); } catch (nextError) { setError(nextError.message || 'Não foi possível carregar as funções.'); } finally { setLoading(false); setRefreshing(false); } }, []);
+  const load = useCallback(async (refresh = false) => { if (refresh) setRefreshing(true); else setLoading(true); try { setItems(await userDataService.getCustomFunctions()); setError(''); } catch (nextError) { setError(nextError.message || 'Não foi possível carregar as funções.'); } finally { setLoading(false); setRefreshing(false); } }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   function remove(item) { Alert.alert('Excluir função?', item.nome, [{ text: 'Cancelar', style: 'cancel' }, { text: 'Excluir', style: 'destructive', onPress: async () => { try { await userDataService.removeCustomFunction(item.id); load(true); } catch (nextError) { setError(nextError.message); } } }]); }
   if (loading) return <Screen><LoadingState label="Carregando funções..." /></Screen>;

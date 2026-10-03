@@ -9,7 +9,7 @@ import { userDataService } from '../../services/userDataService';
 
 export default function HistoryScreen() {
   const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [refreshing, setRefreshing] = useState(false); const [error, setError] = useState('');
-  const load = useCallback(async (refresh = false) => { refresh ? setRefreshing(true) : setLoading(true); setError(''); try { setItems(await userDataService.getHistory()); } catch (nextError) { setError(nextError.message || 'Não foi possível carregar o histórico.'); } finally { setLoading(false); setRefreshing(false); } }, []);
+  const load = useCallback(async (refresh = false) => { if (refresh) setRefreshing(true); else setLoading(true); setError(''); try { setItems(await userDataService.getHistory()); } catch (nextError) { setError(nextError.message || 'Não foi possível carregar o histórico.'); } finally { setLoading(false); setRefreshing(false); } }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   function remove(item) { Alert.alert('Remover cálculo?', 'Esta ação não pode ser desfeita.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Remover', style: 'destructive', onPress: async () => { try { await userDataService.removeHistory(item.id); load(true); } catch (nextError) { setError(nextError.message); } } }]); }
   function clearAll() { Alert.alert('Limpar histórico?', 'Todos os cálculos salvos serão removidos.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Limpar', style: 'destructive', onPress: async () => { try { await userDataService.clearHistory(); setItems([]); } catch (nextError) { setError(nextError.message); } } }]); }

@@ -40,7 +40,11 @@ export function AuthProvider({ children }) {
     }
   }, [reset]);
 
-  useEffect(() => { restoreSession(); }, [restoreSession]);
+  useEffect(() => {
+    let mounted = true;
+    Promise.resolve().then(() => mounted && restoreSession());
+    return () => { mounted = false; };
+  }, [restoreSession]);
   useEffect(() => { setUnauthorizedHandler(() => reset()); return () => setUnauthorizedHandler(null); }, [reset]);
 
   const login = useCallback(async (email, senha) => {
