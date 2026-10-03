@@ -13,10 +13,18 @@ function NavigationGate() {
 
   useEffect(() => {
     if (isLoading) return;
-    const inPrivateArea = segments[0] === '(app)' || segments[0] === 'calculator';
-    const isPublicScreen = segments[0] === 'login' || segments[0] === 'register';
-    if (!user && !isPublicScreen) router.replace('/login');
-    if (user && !inPrivateArea) router.replace('/(app)');
+    const privateScreens = ['history', 'profile', 'favorites', 'custom-functions'];
+    const isPrivateScreen = segments[0] === '(app)' && privateScreens.includes(segments[1]);
+
+    // A área de estudos é pública, como na versão web. Só os dados pessoais
+    // precisam de sessão: histórico, perfil e itens salvos.
+    if (!user && isPrivateScreen) {
+      router.replace('/login');
+      return;
+    }
+
+    // Evita que a rota raiz, que não tem uma tela própria, fique em branco.
+    if (segments.length === 0 || segments[0] === 'index') router.replace('/(app)');
   }, [isLoading, user, segments, router]);
 
   if (isLoading) return <LoadingState label="Restaurando sua sessão..." />;
@@ -24,5 +32,5 @@ function NavigationGate() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><AuthProvider><View style={{ flex: 1 }}><StatusBar style="dark" /><NavigationGate /></View></AuthProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><AuthProvider><View style={{ flex: 1 }}><StatusBar style="light" /><NavigationGate /></View></AuthProvider></SafeAreaProvider>;
 }
