@@ -19,23 +19,37 @@ export class ApiError extends Error {
 }
 
 export async function request(url, { method = 'GET', body, headers = {}, auth = false, notifyUnauthorized = true } = {}) {
-  const response = await fetch(url, {
-    method,
-    headers: {
-      Accept: 'application/json',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...headers,
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  let response;
+
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...headers,
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw new ApiError('A API demorou para responder. Verifique a conexão e tente novamente.', 0, 'TIMEOUT');
+    }
+    throw new ApiError('Não foi possível conectar à API. Confirme que o servidor está ligado e que o celular está na mesma rede.', 0, 'NETWORK_ERROR');
+  } finally {
+    clearTimeout(timeout);
+  }
 
   const contentType = response.headers.get('content-type') || '';
   const payload = contentType.includes('application/json') ? await response.json() : null;
 
   if (!response.ok) {
     const error = new ApiError(
-      payload?.error?.message || payload?.message || 'Não foi possível concluir a solicitação.',
+      payload?.error?.message || payload?.error || payload?.message || 'Não foi possível concluir a solicitação.',
       response.status,
       payload?.error?.code,
     );

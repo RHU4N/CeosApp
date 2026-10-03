@@ -5,11 +5,12 @@ const mathRequest = (path, data) => request(`${mathApiUrl}${path}`, { method: 'P
 
 export const mathService = {
   calculateFunction(tipo, data) {
-    return mathRequest(`/funcao/${tipo}`, data);
+    const routes = { funcao1: 'linear', funcao2: 'quadratica' };
+    return mathRequest(`/funcao/${routes[tipo] || tipo}`, data);
   },
   calculateAnalysis(tipo, data) {
-    const route = tipo === 'permutacao' ? 'fatorial' : tipo === 'arranjoRep' ? 'arranjorep' : tipo;
-    return mathRequest(`/analise/${route}`, data);
+    const routes = { permutacao: 'fatorial', arranjoRep: 'arranjorep' };
+    return mathRequest(`/analise/${routes[tipo] || tipo}`, data);
   },
   calculateFinancial(tipo, data) {
     const routes = {
@@ -19,5 +20,30 @@ export const mathService = {
       'juros-compostos': 'juros/compostos',
     };
     return mathRequest(`/financeiro/${routes[tipo]}`, data);
+  },
+  calculateStatistics(tipo, data) {
+    return mathRequest(`/estatistica/${tipo}`, { valores: data.numeros });
+  },
+  calculateKinematics(tipo, data) {
+    const routes = {
+      velocidade: 'velocidade', aceleracao: 'aceleracao', mru: 'mru',
+      'mruv-posicao': 'mruv/posicao', 'mruv-velocidade': 'mruv/velocidade',
+      torricelli: 'torricelli', 'mcu-velocidade-angular': 'mcu/velocidade-angular',
+      'mcu-velocidade-linear': 'mcu/velocidade-linear',
+      'lancamento-velocidade': 'lancamento-obliquo/velocidade',
+      'lancamento-alcance': 'lancamento-obliquo/alcance',
+      'lancamento-altura-maxima': 'lancamento-obliquo/altura-maxima',
+      'lancamento-tempo-voo': 'lancamento-obliquo/tempo-voo',
+    };
+    return mathRequest(`/cinetica/${routes[tipo]}`, data);
+  },
+  calculateDynamics(tipo, data) {
+    return mathRequest(`/dinamica/${tipo}`, data);
+  },
+  calculateEnergy(tipo, data) {
+    return mathRequest(`/energia/${tipo}`, data);
+  },
+  calculateSolutions(tipo, data) {
+    return mathRequest(`/solucoes/${tipo}`, data);
   },
 };
