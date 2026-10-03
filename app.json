@@ -5,7 +5,7 @@
     "scheme": "ceosapp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/web/logo.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
