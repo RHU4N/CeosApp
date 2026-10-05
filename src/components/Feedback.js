@@ -8,8 +8,23 @@ export function ErrorMessage({ message }) {
 
 export function ResultCard({ title = 'Resultado', value }) {
   if (value === null || value === undefined) return null;
-  const rendered = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
+  const rendered = formatResult(value);
   return <View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View>;
+}
+
+const resultLabels = {
+  value: 'Resultado', resultado: 'Resultado', delta: 'Delta', raizes: 'Raízes',
+  raiz1: 'Raiz 1', raiz2: 'Raiz 2', x1: 'x₁', x2: 'x₂', x: 'x', y: 'y',
+  velocidadeX: 'Velocidade horizontal', velocidadeY: 'Velocidade vertical',
+};
+
+function formatResult(value) {
+  if (Array.isArray(value)) return value.map(formatResult).join(', ');
+  if (!value || typeof value !== 'object') return String(value);
+
+  return Object.entries(value)
+    .map(([key, item]) => `${resultLabels[key] || key}: ${formatResult(item)}`)
+    .join('\n');
 }
 
 export function LoadingState({ label = 'Carregando...' }) {

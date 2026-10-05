@@ -1,7 +1,20 @@
 import { mathApiUrl } from '../config/env';
 import { request } from './apiClient';
 
-const mathRequest = (path, data) => request(`${mathApiUrl}${path}`, { method: 'POST', body: data });
+async function mathRequest(path, data) {
+  const payload = await request(`${mathApiUrl}${path}`, { method: 'POST', body: data });
+
+  if (
+    payload
+    && typeof payload === 'object'
+    && !Array.isArray(payload)
+    && Object.prototype.hasOwnProperty.call(payload, 'resultado')
+  ) {
+    return payload.resultado;
+  }
+
+  return payload;
+}
 
 export const mathService = {
   calculateFunction(tipo, data) {
