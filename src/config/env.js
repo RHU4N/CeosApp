@@ -15,14 +15,15 @@ function getExpoDevelopmentHost() {
   if (!hostUri) return null;
 
   try {
-    return new URL(`http://${hostUri}`).hostname;
+    const address = hostUri.includes('://') ? hostUri : `http://${hostUri}`;
+    return new URL(address).hostname;
   } catch {
-    return null;
+    return hostUri.replace(/^[a-z]+:\/\//i, '').split(/[/:]/)[0] || null;
   }
 }
 
-function resolveApiUrl(configuredUrl, port) {
-  const value = configuredUrl || `${localHost}:${port}`;
+function resolveApiUrl(configuredUrl, port, productionUrl) {
+  const value = configuredUrl || (Platform.OS !== 'web' && !__DEV__ ? productionUrl : `${localHost}:${port}`);
 
   try {
     const url = new URL(value);
@@ -30,7 +31,11 @@ function resolveApiUrl(configuredUrl, port) {
 
     if (Platform.OS !== 'web' && loopbackHosts.includes(url.hostname)) {
       const developmentHost = getExpoDevelopmentHost();
-      if (developmentHost) url.hostname = developmentHost;
+      if (developmentHost) {
+        url.hostname = developmentHost;
+      } else if (!__DEV__) {
+        return productionUrl;
+      }
     }
 
     return withoutTrailingSlash(url.toString());
@@ -40,9 +45,9 @@ function resolveApiUrl(configuredUrl, port) {
 }
 
 export const loginApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081),
+  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081, 'https://loginapiceos.onrender.com'),
 );
 
 export const mathApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080),
+  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://mathapi.onrender.com'),
 );

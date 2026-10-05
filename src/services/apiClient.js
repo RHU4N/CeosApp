@@ -20,7 +20,7 @@ export class ApiError extends Error {
 
 export async function request(url, { method = 'GET', body, headers = {}, auth = false, notifyUnauthorized = true } = {}) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
   let response;
 
   try {
@@ -39,7 +39,9 @@ export async function request(url, { method = 'GET', body, headers = {}, auth = 
     if (error?.name === 'AbortError') {
       throw new ApiError('A API demorou para responder. Verifique a conexão e tente novamente.', 0, 'TIMEOUT');
     }
-    throw new ApiError('Não foi possível conectar à API. Confirme que o servidor está ligado e que o celular está na mesma rede.', 0, 'NETWORK_ERROR');
+    let target = url;
+    try { target = new URL(url).host; } catch {}
+    throw new ApiError(`Não foi possível conectar à API (${target}). Confirme que o servidor está ligado e que o celular está na mesma rede.`, 0, 'NETWORK_ERROR');
   } finally {
     clearTimeout(timeout);
   }

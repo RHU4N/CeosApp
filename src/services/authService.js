@@ -19,15 +19,15 @@ export const authService = {
     });
   },
   getMe() {
-    return request(`${loginApiUrl}/auth/me`, { auth: true, notifyUnauthorized: false });
+    return request(`${loginApiUrl}/auth/me`, { auth: true, headers: mobileHeaders, notifyUnauthorized: false });
   },
   logout() {
-    return request(`${loginApiUrl}/auth/logout`, { method: 'POST', auth: true });
+    return request(`${loginApiUrl}/auth/logout`, { method: 'POST', auth: true, headers: mobileHeaders });
   },
   register(data) {
-    return request(`${loginApiUrl}/users`, { method: 'POST', body: data });
+    return request(`${loginApiUrl}/users`, { method: 'POST', body: data, headers: mobileHeaders });
   },
   updateUser(id, data) {
-    return request(`${loginApiUrl}/users/${id}`, { method: 'PATCH', body: data, auth: true });
+    return request(`${loginApiUrl}/users/${id}`, { method: 'PATCH', body: data, auth: true, headers: mobileHeaders });
   },
 };
