@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setAccessToken, setUnauthorizedHandler } from '../services/apiClient';
 import { authService } from '../services/authService';
-import { clearSession, getTokens, saveSession, saveUser } from '../services/storageService';
+import { clearSession, getStoredUser, getTokens, saveSession, saveUser } from '../services/storageService';
 
 const AuthContext = createContext(null);
 
@@ -21,19 +21,33 @@ export function AuthProvider({ children }) {
       const { accessToken, refreshToken } = await getTokens();
       if (!accessToken || !refreshToken) return;
       setAccessToken(accessToken);
+      const restoreCachedUser = async () => {
+        const storedUser = await getStoredUser();
+        if (storedUser) setUser(storedUser);
+      };
       try {
         const currentUser = await authService.getMe();
         setUser(currentUser);
         await saveUser(currentUser);
       } catch (error) {
-        if (error.status !== 401) throw error;
-        const renewed = await authService.refresh(refreshToken);
-        setAccessToken(renewed.accessToken);
-        const currentUser = await authService.getMe();
-        setUser(currentUser);
-        await saveSession({ ...renewed, user: currentUser });
+        if (error.status === 401) {
+          try {
+            const renewed = await authService.refresh(refreshToken);
+            setAccessToken(renewed.accessToken);
+            const currentUser = await authService.getMe();
+            setUser(currentUser);
+            await saveSession({ ...renewed, user: currentUser });
+          } catch (refreshError) {
+            if (refreshError?.status === 401) throw refreshError;
+            await restoreCachedUser();
+          }
+          return;
+        }
+
+        await restoreCachedUser();
       }
-    } catch (_error) {
+    } catch (error) {
+      if (error?.status !== 401) return;
       await reset();
     } finally {
       setIsLoading(false);
