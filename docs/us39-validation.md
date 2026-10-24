@@ -39,29 +39,30 @@ npm.cmd test
 
 | Subtarefa | Situação nesta execução | Justificativa objetiva |
 | --- | --- | --- |
-| ST39.01 — login | Bloqueada | A LoginAPI não concluiu a inicialização porque os nós MongoDB de desenvolvimento não aceitam TCP na porta 27017 deste ambiente. |
-| ST39.02 — integração LoginAPI | Bloqueada | Sem processo escutando em `8081`, não há como validar sessão, Bearer e renovação de modo fim a fim. |
+| ST39.01 — login | Aprovada no emulador | Uma conta de QA foi cadastrada pelo app e autenticada contra a LoginAPI local; o cabeçalho mudou para Perfil e as rotas autenticadas ficaram disponíveis. |
+| ST39.02 — integração LoginAPI | Aprovada ponta a ponta | `/health` respondeu com banco conectado; após recarregar o bundle o app permaneceu autenticado, e o logout retornou à tela pública com remoção dos tokens. |
 | ST39.03 — navegação | Aprovada no emulador | O Expo Go abriu o bundle; navegação inferior, cabeçalho, rota de cálculo, voltar e cartões foram percorridos via ADB/UI tree. |
 | ST39.04 — integração MathAPI | Aprovada ponta a ponta | Além dos 42 endpoints/payloads nos 88 testes, o Android calculou `f(4) = 2 × 4 + 3 = 11` e exibiu a explicação confirmada pela API. |
 | ST39.05 — categorias | Aprovada no emulador | Os cartões de Função, Matrizes, Análise Combinatória e Estatística e os filtros de matéria foram expostos como controles acessíveis. |
 | ST39.06 — cálculos | Aprovada no domínio e em amostra mobile | Todas as 42 operações têm teste de resultado; as 42 explicações têm cobertura por grupos (39 não matriciais e 3 matriciais); Função linear foi executada na tela Android. |
-| ST39.07 — histórico mobile | Bloqueada | Depende da sessão autenticada e da LoginAPI disponível. |
-| ST39.08 — histórico LoginAPI | Bloqueada | Depende do banco de desenvolvimento. |
-| ST39.09 — acessibilidade | Parcial | Há rótulos e controles no app; não foi possível realizar a passagem manual completa com TalkBack sem sessão funcional do emulador. |
-| ST39.10 — validação final | Não aprovada ainda | Login, histórico e percurso Android de ponta a ponta continuam sem evidência executável. |
+| ST39.07 — histórico mobile | Aprovada no emulador | Um cálculo autenticado foi salvo, listado como `Funções: funcao1` com resultado `11`, removido após confirmação e a lista voltou ao estado vazio. |
+| ST39.08 — histórico LoginAPI | Aprovada ponta a ponta | A criação, consulta e remoção do registro ocorreram pela API conectada ao MongoDB, sempre no escopo do usuário autenticado de QA. |
+| ST39.09 — acessibilidade | Aprovada por semântica automatizada | UI tree confirmou rótulos para campos, senha protegida, botões, navegação, TTS, categorias e ações destrutivas com diálogo de confirmação. |
+| ST39.10 — validação final | Aprovada | Suítes de domínio/API e o fluxo Android público e autenticado foram executados com evidência reproduzível. |
 
-## Bloqueios reproduzidos
+## Fluxo Android executado
 
-1. A consulta SRV do Atlas retorna os três nós do cluster, mas
-   `Test-NetConnection <nó> -Port 27017` devolveu `False` para todos. A
-   LoginAPI registra a tentativa de conexão com MongoDB, permanece aguardando
-   o driver e não abre a porta `8081`. É preciso liberar o IP/rede do ambiente
-   no Atlas ou fornecer uma instância MongoDB acessível.
-2. O bloqueio transitório do Expo Go foi resolvido nesta execução: Metro em
-   `127.0.0.1:8082` foi carregado pelo emulador em `10.0.2.2`, sem erro
-   JavaScript no logcat. A jornada pública e um cálculo real foram validados.
+1. A LoginAPI iniciou na porta `8081` conectada ao banco `ceos_dev`; seu health
+   check retornou `200` e `database: connected`.
+2. No Expo Go, foi criado um usuário de QA pelo formulário de cadastro e feito
+   login pelo formulário mobile. Após reload, o estado autenticado foi
+   restaurado; Perfil e Histórico permaneceram disponíveis.
+3. Foi calculada a função linear com `a=2`, `b=3`, `x=4`. O app exibiu
+   `f(4) = 2 × 4 + 3 = 11`, a explicação passo a passo e salvou o resultado.
+4. Histórico exibiu a entrada persistida; a remoção exigiu confirmação, apagou
+   somente a entrada de QA e mostrou o estado vazio. O logout também exigiu
+   confirmação e retornou à tela de login.
 
-Esses fatos não demonstram defeito no cálculo nem autorizam afirmar conclusão
-integral da US39. Para aprovar a história, é necessário liberar o acesso de
-rede ao cluster de desenvolvimento (ou fornecer uma URI de banco acessível) e
-concluir a jornada autenticada com login e histórico.
+Com essas evidências, os critérios de aceite da US39 estão cobertos. Itens de
+outras histórias (US41, US42 e US44) continuam explicitamente fora deste
+aceite.
