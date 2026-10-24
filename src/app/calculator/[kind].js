@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChoiceChips } from '../../components/ChoiceChips';
+import { CalculationTypeSelector as ChoiceChips } from '../../components/CalculationTypeSelector';
+import { buildCalculationExplanation } from '../../components/CalculationExplanation';
 import { CalculationGuide } from '../../components/CalculationGuide';
 import { ErrorMessage, ResultCard } from '../../components/Feedback';
 import { FormInput } from '../../components/FormInput';
@@ -9,7 +10,7 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { Screen } from '../../components/Screen';
 import { CeosHeader } from '../../components/CeosHeader';
 import { CeosFooter } from '../../components/CeosFooter';
-import { colors, shadow } from '../../constants/theme';
+import { colors, getAreaTheme, shadow } from '../../constants/theme';
 import { calculators, getArea } from '../../constants/calculatorCatalog';
 import { getCalculationGuide } from '../../constants/calculationGuides';
 import { useAuth } from '../../contexts/AuthContext';
@@ -31,19 +32,19 @@ const configurations = {
 
 export default function CalculatorDetailScreen() {
   const { kind } = useLocalSearchParams(); const router = useRouter(); const { user } = useAuth(); const { speak } = useTTS(); const config = configurations[kind] || configurations.funcao;
-  const calculator = calculators.find((item) => item.key === kind); const subject = getArea(calculator?.area);
-  const [type, setType] = useState(config.options[0][0]); const [values, setValues] = useState({}); const [result, setResult] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const calculator = calculators.find((item) => item.key === kind); const subject = getArea(calculator?.area); const theme = getAreaTheme(calculator?.area);
+  const [type, setType] = useState(config.options[0][0]); const [values, setValues] = useState({}); const [result, setResult] = useState(null); const [, setExplanation] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
   const fields = useMemo(() => config.fields[type], [config, type]);
   const guide = getCalculationGuide(kind, type);
   function useExample() {
     if (!guide) return;
     setValues(Object.fromEntries(Object.entries(guide.values).map(([key, value]) => [key, String(value)])));
     setError('');
-    setResult(null);
+    setResult(null); setExplanation(null);
   }
   async function submit() { setError(''); setResult(null); const data = {}; for (const field of fields) { const raw = values[field.key]?.trim() || ''; if (!raw && field.optional) continue; if (!raw) { setError(`Informe ${field.label.toLowerCase()}.`); return; } if (field.key === 'numeros') { const numbers = raw.split(',').map((value) => Number(value.trim())); if (numbers.some(Number.isNaN)) { setError('Informe números válidos separados por vírgula.'); return; } data.numeros = numbers; } else if (Number.isNaN(Number(raw))) { setError(`Informe um valor numérico para ${field.label.toLowerCase()}.`); return; } else data[field.key] = Number(raw); }
     if (kind === 'financeiro' && ['juros-simples', 'juros-compostos'].includes(type) && data.i >= 1) data.i /= 100;
-    setLoading(true); try { const actions = { funcao: () => mathService.calculateFunction(type, data), analise: () => mathService.calculateAnalysis(type, data), estatistica: () => mathService.calculateStatistics(type, data), financeiro: () => mathService.calculateFinancial(type, data), cinetica: () => mathService.calculateKinematics(type, data), dinamica: () => mathService.calculateDynamics(type, data), energia: () => mathService.calculateEnergy(type, data), solucoes: () => mathService.calculateSolutions(type, data) }; const response = await actions[kind](); setResult(response); speak('Resultado calculado.'); if (user) { try { await userDataService.saveHistory({ tipo: `${config.title}: ${type}`, valores: Object.entries(data).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(',') : value}`).join(', '), resultado: typeof response === 'object' ? JSON.stringify(response) : String(response) }); } catch (historyError) { setError(historyError.message || 'O resultado foi calculado, mas não foi possível salvá-lo no histórico.'); speak('O resultado foi calculado, mas não foi salvo no histórico.'); } } } catch (nextError) { setError(nextError.message || 'Não foi possível calcular agora.'); speak('Não foi possível calcular.'); } finally { setLoading(false); }
+    setLoading(true); try { const actions = { funcao: () => mathService.calculateFunction(type, data), analise: () => mathService.calculateAnalysis(type, data), estatistica: () => mathService.calculateStatistics(type, data), financeiro: () => mathService.calculateFinancial(type, data), cinetica: () => mathService.calculateKinematics(type, data), dinamica: () => mathService.calculateDynamics(type, data), energia: () => mathService.calculateEnergy(type, data), solucoes: () => mathService.calculateSolutions(type, data) }; const response = await actions[kind](); const resultExplanation = buildCalculationExplanation({ guide, data, result: response }); setExplanation(resultExplanation); setResult({ value: response, __ceosExplanation: resultExplanation, __ceosTheme: theme }); speak('Resultado calculado.'); if (user) { try { await userDataService.saveHistory({ tipo: `${config.title}: ${type}`, valores: Object.entries(data).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(',') : value}`).join(', '), resultado: typeof response === 'object' ? JSON.stringify(response) : String(response) }); } catch (historyError) { setError(historyError.message || 'O resultado foi calculado, mas não foi possível salvá-lo no histórico.'); speak('O resultado foi calculado, mas não foi salvo no histórico.'); } } } catch (nextError) { setError(nextError.message || 'Não foi possível calcular agora.'); speak('Não foi possível calcular.'); } finally { setLoading(false); }
   }
   return <Screen><CeosHeader back /><KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', default: undefined })}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"><View style={styles.breadcrumb}><PressableText title="Céos" onPress={() => router.replace('/(app)')} /><Text style={styles.separator}>›</Text><PressableText title={subject?.title || 'Calculadoras'} onPress={() => router.replace('/(app)/calculators')} /><Text style={styles.separator}>›</Text><Text style={styles.current}>{config.title}</Text></View><Text style={[styles.title, subject && { color: subject.color }]}>{config.title}</Text><Text style={styles.subtitle}>Preencha os valores para calcular. Entre para salvar seus resultados no histórico.</Text><View style={[styles.card, subject && { borderTopColor: subject.color }]}><ChoiceChips label={config.label} value={type} options={config.options.map(([value, label]) => ({ value, label }))} onChange={(next) => { setType(next); setValues({}); setError(''); setResult(null); }} disabled={loading} /><View style={styles.fields}>{fields.map((field) => <FormInput key={field.key} label={field.label} placeholder={field.key === 'numeros' ? 'Ex.: 1, 2, 3' : field.optional ? 'Opcional' : 'Digite um número'} value={values[field.key] || ''} onChangeText={(value) => setValues((current) => ({ ...current, [field.key]: value }))} keyboardType={field.key === 'numeros' ? 'default' : 'decimal-pad'} editable={!loading} />)}</View><CalculationGuide guide={guide} onUseExample={useExample} disabled={loading} /><ErrorMessage message={error} /><PrimaryButton title="Calcular" onPress={submit} loading={loading} /><PrimaryButton title="Limpar campos" variant="outline" onPress={() => { setValues({}); setError(''); setResult(null); }} disabled={loading} /></View><ResultCard value={result} /><CeosFooter /></ScrollView></KeyboardAvoidingView></Screen>;
 }

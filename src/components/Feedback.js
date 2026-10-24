@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, shadow } from '../constants/theme';
+import { CalculationExplanation } from './CalculationExplanation';
 
 export function ErrorMessage({ message }) {
   if (!message) return null;
@@ -8,8 +9,10 @@ export function ErrorMessage({ message }) {
 
 export function ResultCard({ title = 'Resultado', value }) {
   if (value === null || value === undefined) return null;
-  const rendered = formatResult(value);
-  return <View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View>;
+  const explanation = value?.__ceosExplanation;
+  const resultValue = explanation ? value.value : value;
+  const rendered = formatResult(resultValue);
+  return <View style={styles.resultWrap}><View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View><CalculationExplanation explanation={explanation} theme={value?.__ceosTheme || { color: colors.primary, dark: colors.primaryDark }} /></View>;
 }
 
 const resultLabels = {
@@ -38,7 +41,7 @@ export function EmptyState({ title, detail }) {
 const styles = StyleSheet.create({
   error: { backgroundColor: colors.dangerSoft, borderRadius: 10, padding: 12 },
   errorText: { color: colors.danger, lineHeight: 20 },
-  result: { backgroundColor: colors.successSoft, borderRadius: 14, padding: 16, gap: 6, ...shadow },
+  resultWrap: { gap: 12 }, result: { backgroundColor: colors.successSoft, borderRadius: 14, padding: 16, gap: 6, ...shadow },
   resultTitle: { color: colors.success, fontSize: 14, fontWeight: '700' },
   resultValue: { color: colors.text, fontSize: 17, lineHeight: 24 },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 24 },
