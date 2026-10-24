@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
@@ -18,6 +19,8 @@ async function restore() {
 
 export function useTTS() {
   const [isEnabled, setIsEnabled] = useState(enabled);
+  const [screenReaderEnabled, setScreenReaderEnabled] = useState(false);
+
   useEffect(() => {
     const listener = (value) => setIsEnabled(value);
     listeners.add(listener);
@@ -25,16 +28,37 @@ export function useTTS() {
     return () => listeners.delete(listener);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isScreenReaderEnabled()
+      .then((value) => active && setScreenReaderEnabled(value))
+      .catch(() => {});
+
+    const subscription = AccessibilityInfo.addEventListener(
+      'screenReaderChanged',
+      setScreenReaderEnabled,
+    );
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (screenReaderEnabled) Speech.stop();
+  }, [screenReaderEnabled]);
+
   async function toggle() {
     enabled = !enabled;
     await AsyncStorage.setItem(storageKey, String(enabled));
     notify();
-    if (enabled) Speech.speak('Leitor de voz ativado', { language: 'pt-BR' });
+    if (enabled && !screenReaderEnabled) Speech.speak('Leitor de voz ativado', { language: 'pt-BR' });
     else Speech.stop();
   }
 
   function speak(text) {
-    if (enabled) Speech.speak(String(text), { language: 'pt-BR' });
+    if (enabled && !screenReaderEnabled) Speech.speak(String(text), { language: 'pt-BR' });
   }
 
   return { enabled: isEnabled, toggle, speak };

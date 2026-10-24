@@ -132,3 +132,72 @@ qualidade foram aprovados, mas a paridade Web ↔ Mobile não foi executada e a
 validação TalkBack permaneceu parcial. Consequentemente, ST39.10 não é
 aceita nesta auditoria e o Jira deve permanecer sem transição: `SCRUM-78` em
 **Em andamento** e `SCRUM-362` a `SCRUM-371` em **A fazer**.
+
+## Revalidacao focal - 24 de outubro de 2026
+
+Esta secao prevalece sobre a auditoria complementar imediatamente acima para
+ST39.09 e ST39.10. Foram executados somente os fluxos antes pendentes.
+
+### Login e historico compartilhado - aprovado tecnicamente
+
+O endpoint Android `http://10.0.2.2:8081/health` foi aberto no proprio
+emulador e respondeu `200` com `database: connected` no banco `ceos_dev`. A
+mesma conta de QA autenticou no Web (`http://localhost:3001`) e no Expo Go;
+o log Android registrou conexao TCP bem-sucedida para `10.0.2.2:8081`.
+
+O erro anterior de "Usuario nao encontrado" foi uma falha de entrada da
+automacao: o campo continha um e-mail parcialmente removido. Com o e-mail
+completo, a LoginAPI retornou sessao movel e o cabecalho passou para **Perfil**.
+Nao houve recriacao da conta de QA.
+
+| Fluxo real | Evidencia |
+| --- | --- |
+| Mobile cria -> Web consulta | Funcao com `a=4`, `b=6` gerou `-1.5` no Android e apareceu no Historico Web. |
+| Web exclui -> Mobile consulta | As entradas `a=4, b=6` foram removidas pelo Web; apos atualizar a rota, nao existiam no Android. |
+| Web cria -> Mobile consulta | O Web calculou `f(9)=7*9+8=71`; a gravacao em `/historicos` retornou HTTP `201` e a entrada apareceu no Android. |
+| Mobile exclui -> Web consulta | O Android confirmou a remocao de `a=7, b=8, x=9`; a consulta posterior do Web nao encontrou a entrada. |
+| Isolamento | Uma conta temporaria recebeu historico vazio, sem entradas da conta QA; ela foi removida pela API autenticada com HTTP `200` ao fim do teste. |
+
+O navegador integrado nao estava disponivel (`agent.browsers.list()` vazio),
+portanto o Web foi exercitado em Edge local via Playwright com os mesmos fluxos
+visiveis e endpoints da aplicacao.
+
+### TalkBack e TTS - pendencia de confirmacao auditiva
+
+Foi corrigida a duplicidade potencial entre o leitor interno e TalkBack. O
+hook `useTTS` agora consulta `AccessibilityInfo.isScreenReaderEnabled`, reage
+a `screenReaderChanged` e interrompe/suprime `expo-speech` quando ha leitor de
+tela ativo. Assim, a preferencia "TTS: ON" e preservada sem disputar a locucao
+com o TalkBack.
+
+No emulador Android 17, TalkBack foi ligado temporariamente e `dumpsys
+accessibility` confirmou `touchExplorationEnabled=true` e o servico vinculado.
+O Google TTS foi configurado temporariamente, conectou ao motor e os rotulos
+da UI foram inspecionados: **Leitor de voz** (switch), **Central de ajuda**,
+**Perfil**, **Limpar historico** e **Remover do historico**. Ao fim, TalkBack
+e as configuracoes de TTS foram restaurados ao estado original.
+
+Nao e possivel capturar ou ouvir o audio neste ambiente de automacao. Falta
+somente uma confirmacao manual auditiva em dispositivo/emulador com saida de
+audio: navegar com TalkBack e confirmar que cada rotulo e ouvido uma vez, sem
+fala duplicada do leitor interno.
+
+### Testes focais executados
+
+```powershell
+Set-Location CeosApp
+node --test tests/ttsAccessibility.test.cjs
+npx eslint src/hooks/useTTS.js src/components/CeosHeader.js
+```
+
+O teste focal confirma a guarda contra `expo-speech` com leitor de tela; os
+fluxos de historico da tabela foram executados por UI Android e UI Web.
+
+### Decisao atual
+
+ST39.10 esta aprovado tecnicamente para login e sincronizacao Web <-> Mobile.
+ST39.09 permanece pendente exclusivamente da confirmacao auditiva manual.
+Em 24 de outubro de 2026, `SCRUM-371` foi movida para **Concluido**.
+`SCRUM-370` e `SCRUM-78` preservam seus estados atuais.
+
+**US39 100% validada: NAO.**
