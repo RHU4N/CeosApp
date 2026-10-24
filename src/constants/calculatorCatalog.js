@@ -8,6 +8,7 @@ export const areas = [
 
 export const calculators = [
   { key: 'funcao', area: 'matematica', title: 'Função', detail: 'Cálculos e fórmulas de funções matemáticas.', image: require('../../assets/web/image.png') },
+  { key: 'matrizes', area: 'matematica', title: 'Matrizes', detail: 'Adição, subtração e multiplicação de matrizes.', image: require('../../assets/web/image.png') },
   { key: 'analise', area: 'matematica', title: 'Análise Combinatória', detail: 'Permutação, combinação e arranjo.', image: require('../../assets/web/analisecombinatoria.png') },
   { key: 'estatistica', area: 'matematica', title: 'Estatística', detail: 'Média, mediana e moda.', image: require('../../assets/web/estatistica.png') },
   { key: 'financeiro', area: 'matematica', title: 'Matemática Financeira', detail: 'Variação, juros simples e compostos.', image: require('../../assets/web/financeiro.png') },

@@ -21,6 +21,9 @@ export const mathService = {
     const routes = { funcao1: 'linear', funcao2: 'quadratica' };
     return mathRequest(`/funcao/${routes[tipo] || tipo}`, data);
   },
+  calculateMatrix(operation, a, b) {
+    return mathRequest(`/matriz/${operation}`, { a, b });
+  },
   calculateAnalysis(tipo, data) {
     const routes = { permutacao: 'fatorial', arranjoRep: 'arranjorep' };
     return mathRequest(`/analise/${routes[tipo] || tipo}`, data);
