@@ -8,9 +8,8 @@ const source = fs.readFileSync(
   'utf8',
 );
 
-test('suppresses Expo Speech while a screen reader is active', () => {
-  assert.match(source, /AccessibilityInfo\.isScreenReaderEnabled\(\)/);
-  assert.match(source, /screenReaderChanged/);
-  assert.match(source, /if \(screenReaderEnabled\) Speech\.stop\(\)/);
-  assert.match(source, /if \(enabled && !screenReaderEnabled\) Speech\.speak/);
+test('does not initialize native speech from the mobile app', () => {
+  assert.doesNotMatch(source, /expo-speech/);
+  assert.doesNotMatch(source, /Speech\.speak/);
+  assert.match(source, /speak: noop/);
 });

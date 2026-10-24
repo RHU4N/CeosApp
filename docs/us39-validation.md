@@ -201,3 +201,16 @@ Em 24 de outubro de 2026, `SCRUM-371` foi movida para **Concluido**.
 `SCRUM-370` e `SCRUM-78` preservam seus estados atuais.
 
 **US39 100% validada: NAO.**
+
+### Ajuste posterior: leitor do sistema como unica fonte de fala
+
+Por decisao de produto, o leitor interno foi removido da interface Mobile e a
+dependencia `expo-speech` foi retirada. O app mantem papeis, rotulos e foco
+acessiveis; a fala passa a ser responsabilidade exclusiva de TalkBack/VoiceOver.
+Isso elimina a duplicidade e evita um controle TTS sem efeito enquanto
+TalkBack estiver ativo.
+
+O emulador foi configurado com idioma do sistema `pt-BR`, Google TTS em
+`por-BRA` e volume de acessibilidade 12/15. A navegacao por teclado focou os
+controles e o motor registrou sintese `pt-BR`. Com TalkBack, um toque anuncia
+o controle e um toque duplo o aciona; este e o gesto normal do sistema.
