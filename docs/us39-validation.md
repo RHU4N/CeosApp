@@ -88,7 +88,7 @@ encerrado e iniciado novamente; a sessão foi restaurada e o Histórico
 permaneceu vazio. Isso substitui a amostra anterior de uma única remoção nas
 linhas ST39.07 e ST39.08.
 
-### Qualidade e compatibilidade — aprovado com ressalva de Doctor
+### Qualidade e compatibilidade — aprovado
 
 | Verificação | Resultado |
 | --- | --- |
@@ -96,6 +96,7 @@ linhas ST39.07 e ST39.08.
 | `CeosApp: npx eslint .` | aprovado após ignorar os artefatos gerados `dist/` e `web-build/` |
 | `CeosApp: npm run lint` | aprovado; o script usa `eslint .`, compatível com o SDK instalado |
 | `CeosApp: npx expo export --platform web` | aprovado; bundle Web e assets gerados em `dist/` |
+| `CeosApp: npx expo-doctor` | 21/21 verificações aprovadas, sem problemas detectados |
 | `MathAPI: jest --runInBand --forceExit` | 88/88 testes aprovados, 10 suítes |
 | `LoginAPICeos: jest --runInBand --forceExit` | 54/54 testes aprovados, 16 suítes |
 | Serviços locais | LoginAPI: `database: connected`; MathAPI: HTTP 200 |
@@ -103,10 +104,8 @@ linhas ST39.07 e ST39.08.
 O primeiro `expo-doctor` reportou 19 de 21 verificações aprovadas e indicou
 `expo-font` ausente e quatro versões Expo fora do patch recomendado. Foram
 alinhados `expo` 57.0.31, `expo-constants` 57.0.22, `expo-linking` 57.0.13,
-`expo-router` 57.0.29 e `expo-font` 57.0.4. A reexecução do Doctor não pôde
-ser concluída porque o ambiente de validação recusou a consulta ao registro
-npm com `EACCES`; portanto, esta auditoria não registra "21/21" sem a saída
-do comando.
+`expo-router` 57.0.29 e `expo-font` 57.0.4. A execução final de
+`npx expo-doctor` confirmou **21/21 verificações aprovadas**, sem problemas.
 
 ### Acessibilidade TalkBack — parcial
 
