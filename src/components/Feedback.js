@@ -7,12 +7,10 @@ export function ErrorMessage({ message }) {
   return <View accessibilityRole="alert" style={styles.error}><Text style={styles.errorText}>{message}</Text></View>;
 }
 
-export function ResultCard({ title = 'Resultado', value }) {
+export function ResultCard({ title = 'Resultado', value, explanation, theme = { color: colors.primary, dark: colors.primaryDark } }) {
   if (value === null || value === undefined) return null;
-  const explanation = value?.__ceosExplanation;
-  const resultValue = explanation ? value.value : value;
-  const rendered = formatResult(resultValue);
-  return <View style={styles.resultWrap}><View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View><CalculationExplanation explanation={explanation} theme={value?.__ceosTheme || { color: colors.primary, dark: colors.primaryDark }} /></View>;
+  const rendered = formatResult(value);
+  return <View style={styles.resultWrap}><View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View><CalculationExplanation explanation={explanation} theme={theme} /></View>;
 }
 
 const resultLabels = {

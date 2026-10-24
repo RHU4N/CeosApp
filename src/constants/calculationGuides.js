@@ -26,7 +26,7 @@ export const calculationGuides = {
     velocidade: guide('v = (sf − s0) / (tf − t0)', 'Divida o deslocamento pelo intervalo de tempo.', { s0: 0, sf: 10, t0: 0, tf: 2 }, 'v = 5'),
     aceleracao: guide('a = (vf − v0) / (tf − t0)', 'Divida a variação de velocidade pelo intervalo de tempo.', { v0: 0, vf: 10, t0: 0, tf: 2 }, 'a = 5'),
     mru: guide('s = s0 + vt', 'Some à posição inicial o produto da velocidade pelo tempo.', { s0: 0, v: 5, t: 2 }, 's = 10'),
-    'mruv-posicao': guide('s = s0 + v0t + at²', 'Use posição inicial, velocidade inicial, aceleração e tempo.', { s0: 0, v0: 2, a: 1, t: 3 }, 's = 15'),
+    'mruv-posicao': guide('s = s0 + v0t + at² / 2', 'Use posição inicial, velocidade inicial, aceleração e tempo.', { s0: 0, v0: 2, a: 1, t: 3 }, 's = 10,5'),
     'mruv-velocidade': guide('v = v0 + at', 'Some à velocidade inicial o produto da aceleração pelo tempo.', { v0: 2, a: 3, t: 4 }, 'v = 14'),
     torricelli: guide('v² = v0² + 2a(s − s0)', 'Relacione as velocidades, aceleração e posições sem usar o tempo.', { v0: 0, a: 2, s: 9, s0: 0 }, 'v = 6'),
     'mcu-velocidade-angular': guide('ω = 2π / T', 'Divida uma volta completa pelo período.', { periodo: 2 }, 'ω ≈ 3,14 rad/s'),

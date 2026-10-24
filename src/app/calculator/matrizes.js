@@ -6,10 +6,12 @@ import { CeosFooter } from '../../components/CeosFooter';
 import { CeosHeader } from '../../components/CeosHeader';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { ErrorMessage } from '../../components/Feedback';
+import { CalculationExplanation } from '../../components/CalculationExplanation';
 import { FormInput } from '../../components/FormInput';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { Screen } from '../../components/Screen';
-import { colors, shadow } from '../../constants/theme';
+import { colors, getAreaTheme, shadow } from '../../constants/theme';
+import { buildMatrixExplanation } from '../../domain/explanations';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTTS } from '../../hooks/useTTS';
 import { mathService } from '../../services/mathService';
@@ -76,12 +78,13 @@ export default function MatrixCalculatorScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { speak } = useTTS();
+  const theme = getAreaTheme('matematica');
   const [operation, setOperation] = useState('soma');
   const [rowsA, setRowsA] = useState(2); const [columnsA, setColumnsA] = useState(2);
   const [rowsB, setRowsB] = useState(2); const [columnsB, setColumnsB] = useState(2);
   const [matrixA, setMatrixA] = useState(() => buildMatrix(2, 2));
   const [matrixB, setMatrixB] = useState(() => buildMatrix(2, 2));
-  const [result, setResult] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null); const [explanation, setExplanation] = useState(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
 
   const compatibility = useMemo(() => operation === 'multiplicacao'
     ? 'Para multiplicar, as colunas de A devem ser iguais às linhas de B.'
@@ -104,11 +107,11 @@ export default function MatrixCalculatorScreen() {
     setRowsB(example.b.length); setColumnsB(example.b[0].length);
     setMatrixA(example.a.map((row) => row.map(String)));
     setMatrixB(example.b.map((row) => row.map(String)));
-    setResult(null); setError('');
+    setResult(null); setExplanation(null); setError('');
   }
 
   async function submit() {
-    setError(''); setResult(null);
+    setError(''); setResult(null); setExplanation(null);
     if (!isNumericMatrix(matrixA) || !isNumericMatrix(matrixB)) {
       setError('Preencha todas as células das matrizes com números válidos.');
       return;
@@ -129,6 +132,7 @@ export default function MatrixCalculatorScreen() {
       const matrix = response?.matriz;
       if (!Array.isArray(matrix)) throw new Error('A API não retornou uma matriz válida.');
       setResult(matrix);
+      setExplanation(buildMatrixExplanation({ operation, a, b, result: matrix }));
       speak('Matriz calculada com sucesso.');
       if (user) {
         try {
@@ -146,21 +150,22 @@ export default function MatrixCalculatorScreen() {
   }
 
   function clear() {
-    setMatrixA(buildMatrix(rowsA, columnsA)); setMatrixB(buildMatrix(rowsB, columnsB)); setResult(null); setError('');
+    setMatrixA(buildMatrix(rowsA, columnsA)); setMatrixB(buildMatrix(rowsB, columnsB)); setResult(null); setExplanation(null); setError('');
   }
 
   return <Screen><CeosHeader back /><KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', default: undefined })}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <View style={styles.breadcrumb}><Text onPress={() => router.replace('/(app)')} style={styles.link}>Céos</Text><Text style={styles.separator}>›</Text><Text onPress={() => router.replace('/(app)/calculators?area=matematica')} style={styles.link}>Matemática</Text><Text style={styles.separator}>›</Text><Text style={styles.current}>Matrizes</Text></View>
     <Text style={styles.title}>Matrizes</Text><Text style={styles.subtitle}>Adicione, subtraia ou multiplique matrizes como no CEOS Web.</Text>
-    <View style={styles.card}><ChoiceChips label="Operação" value={operation} options={operations} onChange={(next) => { setOperation(next); setError(''); setResult(null); }} disabled={loading} />
+    <View style={styles.card}><ChoiceChips label="Operação" value={operation} options={operations} onChange={(next) => { setOperation(next); setError(''); setResult(null); setExplanation(null); }} disabled={loading} color={theme.color} />
       <Text style={styles.notice}>{compatibility}</Text>
       <View style={styles.dimensions}><FormInput label="Linhas A" value={String(rowsA)} onChangeText={updateRowsA} keyboardType="number-pad" editable={!loading} /><FormInput label="Colunas A" value={String(columnsA)} onChangeText={updateColumnsA} keyboardType="number-pad" editable={!loading} /><FormInput label="Linhas B" value={String(rowsB)} onChangeText={updateRowsB} keyboardType="number-pad" editable={!loading} /><FormInput label="Colunas B" value={String(columnsB)} onChangeText={updateColumnsB} keyboardType="number-pad" editable={!loading} /></View>
       <MatrixGrid title="Matriz A" matrix={matrixA} onChange={(row, column, value) => setCell(setMatrixA, row, column, value)} />
       <MatrixGrid title="Matriz B" matrix={matrixB} onChange={(row, column, value) => setCell(setMatrixB, row, column, value)} />
       <CalculationGuide guide={guides[operation]} onUseExample={useExample} disabled={loading} />
-      <ErrorMessage message={error} /><PrimaryButton title="Calcular" onPress={submit} loading={loading} /><PrimaryButton title="Limpar campos" variant="outline" onPress={clear} disabled={loading} />
+      <ErrorMessage message={error} /><PrimaryButton title="Calcular" onPress={submit} loading={loading} color={theme.color} darkColor={theme.dark} /><PrimaryButton title="Limpar campos" variant="outline" onPress={clear} disabled={loading} color={theme.color} />
     </View>
     {result ? <View style={styles.result}><Text style={styles.resultTitle}>Resultado</Text><MatrixGrid title="Matriz resultante" matrix={result} editable={false} /></View> : null}
+    <CalculationExplanation explanation={explanation} theme={theme} />
     <CeosFooter />
   </ScrollView></KeyboardAvoidingView></Screen>;
 }

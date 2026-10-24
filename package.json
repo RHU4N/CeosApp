@@ -26,7 +26,8 @@
     "android": "expo start --port 8082 --android",
     "ios": "expo start --port 8082 --ios",
     "web": "expo start --port 8082 --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "node --test tests/**/*.test.cjs"
   },
   "private": true,
   "devDependencies": {
