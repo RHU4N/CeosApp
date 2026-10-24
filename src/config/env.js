@@ -30,11 +30,18 @@ function resolveApiUrl(configuredUrl, port, productionUrl) {
     const loopbackHosts = ['localhost', '127.0.0.1', '::1', '10.0.2.2'];
 
     if (Platform.OS !== 'web' && loopbackHosts.includes(url.hostname)) {
-      const developmentHost = getExpoDevelopmentHost();
-      if (developmentHost) {
-        url.hostname = developmentHost;
-      } else if (!__DEV__) {
-        return productionUrl;
+      // 10.0.2.2 is Android Emulator's stable alias for the host machine.
+      // Never replace it with Expo's debugger host (which can be 127.0.0.1
+      // from the emulator's perspective and would point back to the device).
+      if (Platform.OS === 'android') {
+        url.hostname = '10.0.2.2';
+      } else {
+        const developmentHost = getExpoDevelopmentHost();
+        if (developmentHost) {
+          url.hostname = developmentHost;
+        } else if (!__DEV__) {
+          return productionUrl;
+        }
       }
     }
 
