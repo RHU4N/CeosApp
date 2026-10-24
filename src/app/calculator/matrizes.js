@@ -94,6 +94,7 @@ export default function MatrixCalculatorScreen() {
     setMatrix((current) => current.map((line, lineIndex) => line.map((cell, cellIndex) => (
       lineIndex === row && cellIndex === column ? value : cell
     ))));
+    setError(''); setResult(null); setExplanation(null);
   }
 
   function updateRowsA(value) { const next = toDimension(value); setRowsA(next); setMatrixA((current) => resizeMatrix(current, next, columnsA)); }
