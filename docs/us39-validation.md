@@ -39,12 +39,12 @@ npm.cmd test
 
 | Subtarefa | Situação nesta execução | Justificativa objetiva |
 | --- | --- | --- |
-| ST39.01 — login | Bloqueada | A LoginAPI não concluiu a inicialização porque o DNS do MongoDB de desenvolvimento não resolve. |
+| ST39.01 — login | Bloqueada | A LoginAPI não concluiu a inicialização porque os nós MongoDB de desenvolvimento não aceitam TCP na porta 27017 deste ambiente. |
 | ST39.02 — integração LoginAPI | Bloqueada | Sem processo escutando em `8081`, não há como validar sessão, Bearer e renovação de modo fim a fim. |
-| ST39.03 — navegação | Parcial | A estrutura mobile foi verificada em execução anterior; nesta execução o Expo Go permaneceu no splash, impedindo nova jornada completa. |
-| ST39.04 — integração MathAPI | Aprovada no contrato de API | Os 42 endpoints/payloads foram executados contra a API em 88 testes. A travessia pelo cliente no emulador fica pendente enquanto o Expo Go não carrega. |
-| ST39.05 — categorias | Parcial | Rotas e cartões existem no app, mas a revisão visual completa depende da mesma sessão do emulador. |
-| ST39.06 — cálculos | Aprovada no domínio/contrato | Todas as 42 operações têm teste de resultado; as 42 explicações têm cobertura por grupos (39 não matriciais e 3 matriciais). |
+| ST39.03 — navegação | Aprovada no emulador | O Expo Go abriu o bundle; navegação inferior, cabeçalho, rota de cálculo, voltar e cartões foram percorridos via ADB/UI tree. |
+| ST39.04 — integração MathAPI | Aprovada ponta a ponta | Além dos 42 endpoints/payloads nos 88 testes, o Android calculou `f(4) = 2 × 4 + 3 = 11` e exibiu a explicação confirmada pela API. |
+| ST39.05 — categorias | Aprovada no emulador | Os cartões de Função, Matrizes, Análise Combinatória e Estatística e os filtros de matéria foram expostos como controles acessíveis. |
+| ST39.06 — cálculos | Aprovada no domínio e em amostra mobile | Todas as 42 operações têm teste de resultado; as 42 explicações têm cobertura por grupos (39 não matriciais e 3 matriciais); Função linear foi executada na tela Android. |
 | ST39.07 — histórico mobile | Bloqueada | Depende da sessão autenticada e da LoginAPI disponível. |
 | ST39.08 — histórico LoginAPI | Bloqueada | Depende do banco de desenvolvimento. |
 | ST39.09 — acessibilidade | Parcial | Há rótulos e controles no app; não foi possível realizar a passagem manual completa com TalkBack sem sessão funcional do emulador. |
@@ -52,16 +52,16 @@ npm.cmd test
 
 ## Bloqueios reproduzidos
 
-1. `Resolve-DnsName ceos.htu7dfp.mongodb.net` falhou ao resolver o host
-   `mongodb.net`. A LoginAPI registra a tentativa de conexão com MongoDB, mas
-   não abre a porta `8081`.
-2. Metro respondeu em `127.0.0.1:8082` e `/status` retornou
-   `packager-status:running`; o emulador alcançou `10.0.2.2`. Mesmo com
-   `adb reverse tcp:8082 tcp:8082`, o Expo Go SDK 57.0.9 permaneceu no splash.
-   Não foram encontrados erros JavaScript do React Native no logcat.
+1. A consulta SRV do Atlas retorna os três nós do cluster, mas
+   `Test-NetConnection <nó> -Port 27017` devolveu `False` para todos. A
+   LoginAPI registra a tentativa de conexão com MongoDB, permanece aguardando
+   o driver e não abre a porta `8081`. É preciso liberar o IP/rede do ambiente
+   no Atlas ou fornecer uma instância MongoDB acessível.
+2. O bloqueio transitório do Expo Go foi resolvido nesta execução: Metro em
+   `127.0.0.1:8082` foi carregado pelo emulador em `10.0.2.2`, sem erro
+   JavaScript no logcat. A jornada pública e um cálculo real foram validados.
 
 Esses fatos não demonstram defeito no cálculo nem autorizam afirmar conclusão
-integral da US39. Para aprovar a história, é necessário restaurar a resolução
-do cluster de desenvolvimento (ou fornecer uma URI de banco acessível) e
-concluir a jornada Android em uma sessão Expo Go/dev build que carregue o
-bundle.
+integral da US39. Para aprovar a história, é necessário liberar o acesso de
+rede ao cluster de desenvolvimento (ou fornecer uma URI de banco acessível) e
+concluir a jornada autenticada com login e histórico.
