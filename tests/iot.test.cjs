@@ -1,0 +1,111 @@
+/* global __dirname */
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const http = require("node:http");
+const babel = require("@babel/core");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+function load(relative, dependencies = {}) {
+  const filename = path.join(__dirname, "..", relative);
+  const { code } = babel.transformSync(fs.readFileSync(filename, "utf8"), {
+    filename,
+    configFile: false,
+    babelrc: false,
+    plugins: [
+      ["@babel/plugin-transform-react-jsx", { runtime: "automatic" }],
+      "@babel/plugin-transform-modules-commonjs",
+    ],
+  });
+  const module = { exports: {} };
+  new Function("require", "module", "exports", code)(
+    (name) => dependencies[name] || require(name),
+    module,
+    module.exports,
+  );
+  return module.exports;
+}
+test("native measurement cards and indicators retain real units, sensor identity and empty state", () => {
+  const native = { StyleSheet: { create: (s) => s } };
+  for (const name of ["View", "Text", "TextInput", "Pressable"])
+    native[name] = ({ children }) => React.createElement("div", null, children);
+  const ui = load("src/components/iot/IoTComponents.js", {
+    "react-native": native,
+    "../../constants/theme": { colors: {} },
+  });
+  const sensor = {
+    nome: "Sensor real",
+    sensorId: "temp",
+    tipo: "temperatura",
+    unidade: "C",
+  };
+  assert.match(
+    renderToStaticMarkup(React.createElement(ui.MeasurementCard, { sensor })),
+    /Sem medição/,
+  );
+  const row = {
+    id: "1",
+    sensorId: "temp",
+    valor: 25.6,
+    unidade: "C",
+    timestamp: "2026-11-14T10:00:00Z",
+  };
+  const html = renderToStaticMarkup(
+    React.createElement(ui.MeasurementCard, { sensor, measurement: row }),
+  );
+  assert.match(html, /25.6 °C/);
+  assert.match(html, /temp/);
+  assert.match(html, /Recebido no servidor/);
+  const indicators = renderToStaticMarkup(
+    React.createElement(ui.IoTIndicators, {
+      sensor,
+      measurements: [
+        row,
+        { ...row, id: "2", sensorId: "humid", valor: 99, unidade: "%" },
+      ],
+    }),
+  );
+  assert.doesNotMatch(indicators, /99/);
+});
+test("mobile uses existing bearer session, preserves pagination and sends an idempotency key over real HTTP", async () => {
+  const seen = [];
+  const server = http.createServer((req, res) => {
+    seen.push({
+      url: req.url,
+      authorization: req.headers.authorization,
+      idempotencyKey: req.headers["idempotency-key"],
+    });
+    res.setHeader("content-type", "application/json");
+    res.end(
+      JSON.stringify(
+        req.url.startsWith("/iot/measurements")
+          ? {
+              success: true,
+              data: [{ valor: 1 }],
+              pagination: { total: 1, page: 1 },
+            }
+          : { success: true, data: { requestId: "request", status: "QUEUED" } },
+      ),
+    );
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const client = load("src/services/apiClient.js");
+    client.setAccessToken("local-test-session");
+    const service = load("src/services/iotService.js", {
+      "../config/env": {
+        loginApiUrl: `http://127.0.0.1:${server.address().port}`,
+      },
+      "./apiClient": client,
+    }).iotService;
+    const result = await service.measurements({ sensorId: "temp", page: 1 });
+    assert.equal(result.pagination.total, 1);
+    assert.equal(result.data[0].valor, 1);
+    await service.post("/iot/devices/device/requests", {}, "test-key");
+    assert.equal(seen[0].authorization, "Bearer local-test-session");
+    assert.equal(seen[1].idempotencyKey, "test-key");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

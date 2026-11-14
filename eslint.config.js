@@ -6,4 +6,5 @@ module.exports = defineConfig([
     ignores: ['dist/**', 'web-build/**', 'node_modules/**'],
   },
   expoConfig,
+  { files: ['tests/ttsAccessibility.test.cjs'], languageOptions: { globals: { __dirname: 'readonly' } } },
 ]);

@@ -4,12 +4,14 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, shadow } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
+import { useIoTNotifications } from '../contexts/IoTNotificationContext';
 
 const logo = require('../../assets/web/logo.png');
 
 export function CeosHeader({ back = false }) {
   const router = useRouter();
   const { user } = useAuth();
+  const { count } = useIoTNotifications();
   const [menuOpen, setMenuOpen] = useState(false);
 
   function navigate(href) {
@@ -23,6 +25,7 @@ export function CeosHeader({ back = false }) {
       <Pressable accessibilityRole="button" accessibilityLabel="Página inicial do Céos" onPress={() => router.replace('/(app)')} style={styles.brand}><Image source={logo} style={styles.logo} resizeMode="contain" /><Text style={styles.name}>Céos</Text></Pressable>
       <View style={styles.actions}><Pressable accessibilityRole="button" accessibilityLabel="Central de ajuda" onPress={() => navigate('/faq')} style={styles.help}><Text style={styles.helpText}>Ajuda</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel={user ? 'Perfil' : 'Entrar'} onPress={() => navigate(user ? '/(app)/profile' : '/login')} style={styles.account}><Text style={styles.accountText}>{user ? 'Perfil' : 'Entrar'}</Text></Pressable></View>
     </View>
+    {user && <Pressable accessibilityRole="button" accessibilityLabel={`Notificações IoT: ${count} não lidas`} onPress={() => navigate({ pathname: '/(app)/iot', params: { tab: 'notifications' } })}><Text style={{ color: '#fff', padding: 8, textAlign: 'right' }}>🔔 Meu IoT ({count})</Text></Pressable>}
     {menuOpen ? <View style={styles.menu}>
       <Text style={styles.menuTitle}>Ambiente de Estudo</Text>
       <View style={styles.subjects}><Pressable accessibilityRole="button" accessibilityLabel="Matemática" onPress={() => navigate({ pathname: '/(app)/calculators', params: { area: 'matematica' } })} style={[styles.subject, { borderColor: colors.math }]}><Text style={[styles.subjectText, { color: colors.math }]}>Matemática</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Química" onPress={() => navigate({ pathname: '/(app)/calculators', params: { area: 'quimica' } })} style={[styles.subject, { borderColor: colors.chemistry }]}><Text style={[styles.subjectText, { color: colors.chemistry }]}>Química</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Física" onPress={() => navigate({ pathname: '/(app)/calculators', params: { area: 'fisica' } })} style={[styles.subject, { borderColor: colors.physics }]}><Text style={[styles.subjectText, { color: colors.physics }]}>Física</Text></Pressable></View>

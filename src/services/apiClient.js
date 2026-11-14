@@ -18,7 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(url, { method = 'GET', body, headers = {}, auth = false, notifyUnauthorized = true } = {}) {
+export async function request(url, { method = 'GET', body, headers = {}, auth = false, notifyUnauthorized = true, envelope = false } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   let response;
@@ -59,5 +59,5 @@ export async function request(url, { method = 'GET', body, headers = {}, auth = 
     throw error;
   }
 
-  return payload?.data ?? payload;
+  return envelope ? payload : payload?.data ?? payload;
 }
