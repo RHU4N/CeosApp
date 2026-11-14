@@ -346,7 +346,7 @@ export default function IoTScreen() {
               {!device.capacidades.supportsOnDemand && (
                 <Text>Aceita apenas envio espontâneo.</Text>
               )}
-              {!device.legacy && (
+              {device.status !== 'LEGACY' && (
                 <>
                   <Button
                     onPress={() => {

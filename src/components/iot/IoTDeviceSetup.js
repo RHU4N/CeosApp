@@ -101,7 +101,7 @@ export function IoTDeviceSetup({ onSaved }) {
         multiline
         value={sensors}
         onChangeText={setSensors}
-        style={[styles.input, { minHeight: 220, textAlignVertical: "top" }]}
+        style={[styles.input, { height: 220, textAlignVertical: "top" }]}
       />
       <Text>Adapte a lista ao equipamento real.</Text>
       {!!error && (
