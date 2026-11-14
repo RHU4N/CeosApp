@@ -2,9 +2,28 @@ let accessToken = null;
 let unauthorizedHandler = null;
 let refreshHandler = null;
 let refreshPromise = null;
+let sessionVersion = 0;
 
-export function setAccessToken(token) {
+// An explicit login/logout starts a new session. Refresh may update only the
+// session that started it, without changing its identity/version.
+export function setAccessToken(token, expectedVersion) {
+  if (expectedVersion !== undefined && expectedVersion !== sessionVersion)
+    return false;
+  if (expectedVersion === undefined) {
+    sessionVersion++;
+    refreshPromise = null;
+  }
   accessToken = token;
+  return sessionVersion;
+}
+
+export function getSessionVersion() {
+  return sessionVersion;
+}
+
+export function assertSessionVersion(version) {
+  if (version !== sessionVersion)
+    throw new ApiError("A sessão mudou durante a solicitação.", 0, "SESSION_CHANGED");
 }
 
 export function setUnauthorizedHandler(handler) {
@@ -36,6 +55,7 @@ export async function request(
   } = {},
 ) {
   const sentToken = accessToken;
+  const sentVersion = sessionVersion;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   let response;
@@ -55,6 +75,7 @@ export async function request(
       signal: controller.signal,
     });
   } catch (error) {
+    if (auth) assertSessionVersion(sentVersion);
     if (error?.name === "AbortError") {
       throw new ApiError(
         "A API demorou para responder. Verifique a conexão e tente novamente.",
@@ -79,6 +100,7 @@ export async function request(
   const payload = contentType.includes("application/json")
     ? await response.json()
     : null;
+  if (auth) assertSessionVersion(sentVersion);
 
   if (!response.ok) {
     if (
@@ -91,14 +113,21 @@ export async function request(
       try {
         // Concurrent 401s share one refresh; a late old response retries the token already renewed.
         if (accessToken === sentToken) {
-          if (!refreshPromise)
-            refreshPromise = Promise.resolve()
-              .then(() => refreshHandler())
+          if (!refreshPromise) {
+            const handler = refreshHandler;
+            const pending = Promise.resolve()
+              .then(() => {
+                assertSessionVersion(sentVersion);
+                return handler({ sessionVersion: sentVersion });
+              })
               .finally(() => {
-                refreshPromise = null;
+                if (refreshPromise === pending) refreshPromise = null;
               });
+            refreshPromise = pending;
+          }
           await refreshPromise;
         }
+        assertSessionVersion(sentVersion);
         return request(url, {
           method,
           body,

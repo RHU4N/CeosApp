@@ -17,6 +17,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm test
+      - run: npx --yes expo-doctor
       - name: Verify JavaScript sources and imports
         run: node node_modules/typescript/bin/tsc --noEmit --allowJs --checkJs false --jsx react-native --skipLibCheck --target es2022 --moduleResolution bundler --module preserve 'src/app/(app)/iot.js' src/contexts/IoTNotificationContext.js src/services/iotService.js
       - run: npx expo export --platform web

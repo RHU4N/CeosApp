@@ -130,10 +130,10 @@ test("concurrent expired sessions share a refresh and retry without logging the 
     client.setUnauthorizedHandler(() => {
       resets++;
     });
-    client.setRefreshHandler(async () => {
+    client.setRefreshHandler(async ({ sessionVersion }) => {
       refreshes++;
       await new Promise((resolve) => setTimeout(resolve, 25));
-      client.setAccessToken("renewed");
+      client.setAccessToken("renewed", sessionVersion);
     });
     const url = "http://127.0.0.1:" + server.address().port;
     const results = await Promise.all([
@@ -157,4 +157,41 @@ test("concurrent expired sessions share a refresh and retry without logging the 
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("a late response cannot replay an old account's operation using a new session", async () => {
+  const originalFetch = global.fetch;
+  let finishFirst, calls = 0, resets = 0;
+  const client = load("src/services/apiClient.js");
+  client.setAccessToken("account-a");
+  client.setUnauthorizedHandler(() => resets++);
+  client.setRefreshHandler(async () => { throw new Error("must not refresh a retired session"); });
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) return new Promise((resolve) => { finishFirst = resolve; });
+    return new Response(JSON.stringify({ data: { owner: "account-b" } }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const pending = client.request("https://test.invalid/iot/requests", { method: "POST", body: {}, auth: true });
+    client.setAccessToken(null); // logout
+    client.setAccessToken("account-b"); // a different login while the old response is in flight
+    finishFirst(new Response(JSON.stringify({ error: "expired" }), { status: 401, headers: { "content-type": "application/json" } }));
+    await assert.rejects(pending, { code: "SESSION_CHANGED" });
+    assert.equal(calls, 1, "an old mutation must never run as the next user");
+    assert.equal(resets, 0, "an old 401 must not log out the next user");
+  } finally { global.fetch = originalFetch; }
+});
+
+test("an old successful response is discarded after logout", async () => {
+  const originalFetch = global.fetch;
+  let finish;
+  const client = load("src/services/apiClient.js");
+  client.setAccessToken("account-a");
+  global.fetch = () => new Promise((resolve) => { finish = resolve; });
+  try {
+    const pending = client.request("https://test.invalid/iot/devices", { auth: true });
+    client.setAccessToken(null);
+    finish(new Response(JSON.stringify({ data: [{ owner: "account-a" }] }), { status: 200, headers: { "content-type": "application/json" } }));
+    await assert.rejects(pending, { code: "SESSION_CHANGED" });
+  } finally { global.fetch = originalFetch; }
 });

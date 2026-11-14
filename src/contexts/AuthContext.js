@@ -11,6 +11,8 @@ import {
   setAccessToken,
   setUnauthorizedHandler,
   setRefreshHandler,
+  getSessionVersion,
+  assertSessionVersion,
 } from "../services/apiClient";
 import { authService } from "../services/authService";
 import {
@@ -30,32 +32,40 @@ export function AuthProvider({ children }) {
   const reset = useCallback(async () => {
     setAccessToken(null);
     setUser(null);
+    setIsLoading(false);
     await clearSession();
   }, []);
 
   const restoreSession = useCallback(async () => {
+    const version = setAccessToken(null);
+    const current = () => getSessionVersion() === version;
     setIsLoading(true);
     try {
       const { accessToken, refreshToken } = await getTokens();
+      if (!current()) return;
       if (!accessToken || !refreshToken) return;
-      setAccessToken(accessToken);
+      setAccessToken(accessToken, version);
       const restoreCachedUser = async () => {
         const storedUser = await getStoredUser();
-        if (storedUser) setUser(storedUser);
+        if (current() && storedUser) setUser(storedUser);
       };
       try {
         const currentUser = await authService.getMe();
+        if (!current()) return;
         setUser(currentUser);
-        await saveUser(currentUser);
+        await saveUser(currentUser, current);
       } catch (error) {
+        if (!current()) return;
         if (error.status === 401) {
           try {
             const renewed = await authService.refresh(refreshToken);
-            setAccessToken(renewed.accessToken);
+            if (!current()) return;
+            setAccessToken(renewed.accessToken, version);
             const currentUser = await authService.getMe();
-            setUser(currentUser);
-            await saveSession({ ...renewed, user: currentUser });
+            await saveSession({ ...renewed, user: currentUser }, current);
+            if (current()) setUser(currentUser);
           } catch (refreshError) {
+            if (!current()) return;
             if (refreshError?.status === 401) throw refreshError;
             await restoreCachedUser();
           }
@@ -65,10 +75,10 @@ export function AuthProvider({ children }) {
         await restoreCachedUser();
       }
     } catch (error) {
-      if (error?.status !== 401) return;
+      if (!current() || error?.status !== 401) return;
       await reset();
     } finally {
-      setIsLoading(false);
+      if (current()) setIsLoading(false);
     }
   }, [reset]);
 
@@ -84,42 +94,55 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [reset]);
   useEffect(() => {
-    setRefreshHandler(async () => {
+    setRefreshHandler(async ({ sessionVersion: version = getSessionVersion() } = {}) => {
+      const current = () => getSessionVersion() === version;
+      assertSessionVersion(version);
       const { refreshToken } = await getTokens();
+      assertSessionVersion(version);
       if (!refreshToken)
         throw new ApiError("Sessão expirada.", 401, "INVALID_REFRESH_TOKEN");
       const renewed = await authService.refresh(refreshToken);
+      assertSessionVersion(version);
       if (!renewed?.accessToken || !renewed?.refreshToken)
         throw new ApiError("Resposta de renovação inválida.", 503);
       const currentUser = renewed.user || (await getStoredUser());
-      await saveSession({ ...renewed, user: currentUser });
-      setAccessToken(renewed.accessToken);
+      assertSessionVersion(version);
+      await saveSession({ ...renewed, user: currentUser }, current);
+      assertSessionVersion(version);
+      setAccessToken(renewed.accessToken, version);
     });
     return () => setRefreshHandler(null);
   }, []);
 
   const login = useCallback(async (email, senha) => {
+    const version = setAccessToken(null);
+    const current = () => getSessionVersion() === version;
+    setUser(null);
+    setIsLoading(false);
+    await clearSession();
+    assertSessionVersion(version);
     const session = await authService.login(email.trim(), senha);
+    assertSessionVersion(version);
     if (!session?.accessToken || !session?.refreshToken || !session?.user) {
       throw new Error("A API não retornou a sessão móvel esperada.");
     }
-    setAccessToken(session.accessToken);
+    await saveSession(session, current);
+    assertSessionVersion(version);
+    setAccessToken(session.accessToken, version);
     setUser(session.user);
-    await saveSession(session);
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch (_error) {
-      /* sessão local deve sempre ser removida */
-    }
+    // Dispatch with the old bearer, then immediately invalidate local work.
+    const completion = authService.logout().catch(() => {});
     await reset();
+    await completion;
   }, [reset]);
 
   const updateUser = useCallback(async (nextUser) => {
-    setUser(nextUser);
-    await saveUser(nextUser);
+    const version = getSessionVersion();
+    await saveUser(nextUser, () => getSessionVersion() === version);
+    if (getSessionVersion() === version) setUser(nextUser);
   }, []);
 
   const value = useMemo(
