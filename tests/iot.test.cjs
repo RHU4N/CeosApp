@@ -195,3 +195,26 @@ test("an old successful response is discarded after logout", async () => {
     await assert.rejects(pending, { code: "SESSION_CHANGED" });
   } finally { global.fetch = originalFetch; }
 });
+
+test("a late rejected refresh cannot clear the next account's session", async () => {
+  const originalFetch = global.fetch;
+  let entered, rejectRefresh, resets = 0;
+  const started = new Promise(resolve => { entered = resolve; });
+  const client = load("src/services/apiClient.js");
+  client.setAccessToken("account-a");
+  client.setUnauthorizedHandler(() => resets++);
+  client.setRefreshHandler(() => {
+    entered();
+    return new Promise((_, reject) => { rejectRefresh = reject; });
+  });
+  global.fetch = async () => new Response(JSON.stringify({ error: "expired" }), { status: 401, headers: { "content-type": "application/json" } });
+  try {
+    const pending = client.request("https://test.invalid/iot/devices", { auth: true });
+    const rejected = assert.rejects(pending, { code: "SESSION_CHANGED" });
+    await started;
+    client.setAccessToken("account-b");
+    rejectRefresh(new client.ApiError("invalid old refresh", 401));
+    await rejected;
+    assert.equal(resets, 0);
+  } finally { global.fetch = originalFetch; }
+});

@@ -138,6 +138,7 @@ export async function request(
           retrySession: false,
         });
       } catch (renewalError) {
+        assertSessionVersion(sentVersion);
         // A transient refresh failure must not erase a valid persisted refresh token.
         if (renewalError?.status !== 401) throw renewalError;
       }
