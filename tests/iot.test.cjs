@@ -109,3 +109,52 @@ test("mobile uses existing bearer session, preserves pagination and sends an ide
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("concurrent expired sessions share a refresh and retry without logging the user out", async () => {
+  let refreshes = 0,
+    resets = 0;
+  const server = http.createServer((req, res) => {
+    const valid = req.headers.authorization === "Bearer renewed";
+    res.statusCode = valid ? 200 : 401;
+    res.setHeader("content-type", "application/json");
+    res.end(
+      JSON.stringify(
+        valid ? { data: { ok: true } } : { error: { message: "expired" } },
+      ),
+    );
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const client = load("src/services/apiClient.js");
+    client.setAccessToken("expired");
+    client.setUnauthorizedHandler(() => {
+      resets++;
+    });
+    client.setRefreshHandler(async () => {
+      refreshes++;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      client.setAccessToken("renewed");
+    });
+    const url = "http://127.0.0.1:" + server.address().port;
+    const results = await Promise.all([
+      client.request(url, { auth: true }),
+      client.request(url, { auth: true }),
+    ]);
+    assert.ok(results.every((r) => r.ok));
+    assert.equal(refreshes, 1);
+    assert.equal(resets, 0);
+    client.setAccessToken("expired");
+    client.setRefreshHandler(async () => {
+      throw new client.ApiError("temporary", 503);
+    });
+    await assert.rejects(client.request(url, { auth: true }), { status: 503 });
+    assert.equal(resets, 0);
+    client.setRefreshHandler(async () => {
+      throw new client.ApiError("invalid refresh", 401);
+    });
+    await assert.rejects(client.request(url, { auth: true }), { status: 401 });
+    assert.equal(resets, 1);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
