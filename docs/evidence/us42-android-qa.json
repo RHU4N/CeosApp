@@ -1,0 +1,33 @@
+{
+  "environment": "isolated local Express and disposable MongoDB; explicitly simulated device, not physical hardware",
+  "device": "Pixel_5 emulator",
+  "android": "17",
+  "expoGo": "57.0.9",
+  "expoSdk": "57.0.31",
+  "date": "2026-11-14",
+  "requestId": "e129de06-5491-4b4e-bbd3-5fe8e2589aab",
+  "checks": [
+    "login with disposable CEOS account",
+    "authenticated empty IoT dashboard and preserved application tabs",
+    "device registration through native form",
+    "single-use pairing through the actual local Backend over HTTP",
+    "reading request through native UI and navigation to Calculators",
+    "persistent completion and one notification per request in MongoDB",
+    "global completion toast visible over Calculators and unread counter",
+    "notification link opens the persisted result with four values and C-to-degree-C conversion",
+    "marking the opened notification read changes the unread counter",
+    "force-stop and relaunch restores the authenticated session and unread counter",
+    "IoT history after restart retains sensor, value, unit, timestamp, READ_ONCE origin and requestId"
+  ],
+  "screenshots": [
+    "android-iot-empty.png",
+    "android-global-notification.png",
+    "android-iot-result.png",
+    "android-iot-history-after-restart.png"
+  ],
+  "limits": [
+    "Local UI harness dispatches and persists through actual Backend modules; real Azure Functions/Queue behavior is separately covered by runtime integration and cloud evidence.",
+    "No iOS or signed EAS release was executed.",
+    "The in-app browser connection exposed no available browser, so visual Web QA remains pending."
+  ]
+}

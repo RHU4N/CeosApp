@@ -343,10 +343,11 @@ export default function IoTScreen() {
               >
                 {busy ? "Solicitando…" : "Solicitar leitura"}
               </Button>
-              {!device.capacidades.supportsOnDemand && (
+              {device.historyOnly && <Text>Somente histórico. Este vínculo não permite novas leituras.</Text>}
+              {!device.historyOnly && !device.capacidades.supportsOnDemand && (
                 <Text>Aceita apenas envio espontâneo.</Text>
               )}
-              {device.status !== 'LEGACY' && (
+              {device.status !== 'LEGACY' && !device.historyOnly && (
                 <>
                   <Button
                     onPress={() => {
