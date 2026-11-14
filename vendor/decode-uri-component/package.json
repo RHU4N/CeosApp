@@ -1,0 +1,16 @@
+{
+  "name": "decode-uri-component",
+  "version": "0.5.1",
+  "description": "CEOS CommonJS compatibility backport of upstream 0.5.1 security fixes",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "license",
+    "UPSTREAM.json",
+    "README.md"
+  ]
+}
