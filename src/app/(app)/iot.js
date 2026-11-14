@@ -1,0 +1,612 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  AppState,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { Screen } from "../../components/Screen";
+import { useAuth } from "../../contexts/AuthContext";
+import { useIoTNotifications } from "../../contexts/IoTNotificationContext";
+import { iotService } from "../../services/iotService";
+import {
+  Button,
+  Field,
+  IoTIndicators,
+  MeasurementCard,
+  Panel,
+  date,
+  pending,
+  statuses,
+  styles,
+  unit,
+} from "../../components/iot/IoTComponents";
+import {
+  IoTDeviceSetup,
+  Provisioning,
+} from "../../components/iot/IoTDeviceSetup";
+// This key deduplicates requests; it is not an authentication credential.
+const newKey = () =>
+  globalThis.crypto?.randomUUID?.() ||
+  "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16);
+    return (c === "x" ? r : (r & 3) | 8).toString(16);
+  });
+export default function IoTScreen() {
+  const { user } = useAuth();
+  const params = useLocalSearchParams();
+  const notifications = useIoTNotifications();
+  const [tab, setTab] = useState("dashboard");
+  const [devices, setDevices] = useState([]);
+  const [deviceId, setDeviceId] = useState("");
+  const [latest, setLatest] = useState([]);
+  const [series, setSeries] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [requestPage, setRequestPage] = useState(1);
+  const [requestPages, setRequestPages] = useState(1);
+  const [filters, setFilters] = useState({
+    sensorId: "",
+    sensorTipo: "",
+    startDate: "",
+    endDate: "",
+    order: "desc",
+    page: 1,
+  });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    totalPages: 0,
+  });
+  const [provision, setProvision] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [notificationPage, setNotificationPage] = useState(1);
+  const [notes, setNotes] = useState([]);
+  const [notificationPages, setNotificationPages] = useState(1);
+  const inFlight = useRef(false);
+  const key = useRef(null);
+  const device = devices.find((d) => d.deviceId === deviceId);
+  const loadDevices = useCallback(async () => {
+    const list = await iotService.get("/iot/devices");
+    setDevices(list);
+    setDeviceId((old) => old || list[0]?.deviceId || "");
+  }, []);
+  useEffect(() => {
+    if (user)
+      Promise.resolve()
+        .then(loadDevices)
+        .catch((e) => setError(e.message));
+  }, [user, loadDevices]);
+  const refresh = useCallback(async () => {
+    if (!user) return;
+    const notes = await iotService.get("/notifications", {
+      page: notificationPage,
+      limit: 25,
+    });
+    setNotes(notes.items);
+    setNotificationPages(notes.pagination.totalPages);
+    if (!deviceId) return;
+    const q = { deviceId, limit: 25, ...filters };
+    const [history, values, recent, rr] = await Promise.all([
+      iotService.measurements(q),
+      iotService.get(`/iot/devices/${deviceId}/dashboard`),
+      iotService.measurements({ ...q, page: 1, limit: 100, order: "desc" }),
+      iotService.get("/iot/requests", {
+        deviceId,
+        page: requestPage,
+        limit: 25,
+      }),
+    ]);
+    setRows(history.data);
+    setPagination(history.pagination);
+    setLatest(values);
+    setSeries(recent.data);
+    setRequests(rr.items);
+    setRequestPages(rr.pagination.totalPages);
+  }, [user, notificationPage, deviceId, filters, requestPage]);
+  useEffect(() => {
+    let active = true,
+      running = false;
+    async function poll() {
+      if (!active || running || AppState.currentState !== "active") return;
+      running = true;
+      try {
+        await refresh();
+      } catch (e) {
+        if (active) setError(e.message);
+      } finally {
+        running = false;
+      }
+    }
+    poll();
+    const timer = setInterval(poll, 15000);
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") poll();
+    });
+    return () => {
+      active = false;
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [refresh]);
+  useEffect(() => {
+    if (params.tab) Promise.resolve().then(() => setTab(String(params.tab)));
+  }, [params.tab]);
+  useEffect(() => {
+    if (!params.requestId || !user) return;
+    iotService
+      .get(`/iot/requests/${params.requestId}`)
+      .then(async (r) => {
+        setTab("requests");
+        setDeviceId(r.deviceId);
+        if (r.status === "COMPLETED")
+          setResult(await iotService.get(`/iot/events/${r.resultEventId}`));
+        else setMessage(statuses[r.status]);
+      })
+      .catch((e) => setError(e.message));
+  }, [params.requestId, user]);
+  async function manualRefresh() {
+    setRefreshing(true);
+    setError("");
+    try {
+      await loadDevices();
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+  async function readOnce() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError("");
+    if (!key.current) key.current = newKey();
+    try {
+      await iotService.post(
+        `/iot/devices/${deviceId}/requests`,
+        {},
+        key.current,
+      );
+      key.current = null;
+      setMessage("Leitura solicitada. Avisaremos quando estiver pronta.");
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  async function openEvent(eventId) {
+    try {
+      setResult(await iotService.get(`/iot/events/${eventId}`));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  function action(name) {
+    Alert.alert(
+      "Confirmar alteração",
+      name === "rotate"
+        ? "Invalidar a credencial atual e gerar pareamento?"
+        : "Revogar acesso? O histórico será preservado.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Confirmar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const r = await iotService.post(
+                `/iot/devices/${deviceId}/${name}`,
+              );
+              if (r.provisioningToken) setProvision(r);
+              await manualRefresh();
+            } catch (e) {
+              setError(e.message);
+            }
+          },
+        },
+      ],
+    );
+  }
+  if (!user)
+    return (
+      <Screen>
+        <Text>Entre na sua conta para consultar o Meu IoT.</Text>
+      </Screen>
+    );
+  return (
+    <Screen>
+      <ScrollView
+        contentContainerStyle={styles.page}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={manualRefresh} />
+        }
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[styles.title, { fontSize: 30 }]}>Meu IoT</Text>
+        <Text>Dispositivos e medições da sua conta.</Text>
+        <Button onPress={manualRefresh}>Atualizar</Button>
+        <View style={styles.row}>
+          {[
+            ["dashboard", "Dashboard"],
+            ["devices", "Dispositivos"],
+            ["add", "Adicionar"],
+            ["history", "Histórico"],
+            ["requests", "Solicitações"],
+            ["notifications", `Notificações (${notifications.count})`],
+          ].map(([id, label]) => (
+            <Button key={id} onPress={() => setTab(id)} disabled={tab === id}>
+              {label}
+            </Button>
+          ))}
+        </View>
+        {!!error && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        )}
+        {!!message && <Text accessibilityLiveRegion="polite">{message}</Text>}
+        {provision && (
+          <Provisioning value={provision} onClose={() => setProvision(null)} />
+        )}
+        {tab === "add" && (
+          <IoTDeviceSetup
+            onSaved={(value) => {
+              setProvision(value);
+              setDeviceId(value.device.deviceId);
+              setTab("devices");
+              loadDevices();
+            }}
+          />
+        )}
+        {tab === "devices" && (
+          <>
+            {!devices.length && (
+              <Text>
+                Nenhum dispositivo cadastrado. Adicione seu equipamento.
+              </Text>
+            )}
+            {devices.map((d) => (
+              <Panel key={d.deviceId}>
+                <Text style={styles.title}>{d.nome}</Text>
+                <Text>{d.descricao}</Text>
+                <Text>
+                  {d.status} · {d.sensores.length} sensores
+                </Text>
+                <Text selectable>{d.deviceId}</Text>
+                <Text>Último contato: {date(d.ultimoContato)}</Text>
+                <Button
+                  onPress={() => {
+                    setDeviceId(d.deviceId);
+                    setTab("dashboard");
+                  }}
+                >
+                  Abrir dispositivo
+                </Button>
+              </Panel>
+            ))}
+          </>
+        )}
+        {!["devices", "add", "notifications"].includes(tab) && (
+          <Panel>
+            <Text style={styles.title}>Selecionar dispositivo</Text>
+            {devices.map((d) => (
+              <Button
+                key={d.deviceId}
+                disabled={deviceId === d.deviceId}
+                onPress={() => {
+                  setDeviceId(d.deviceId);
+                  setResult(null);
+                  setFilters((f) => ({ ...f, page: 1, sensorId: "" }));
+                  key.current = null;
+                }}
+              >
+                {d.nome}
+              </Button>
+            ))}
+            {!devices.length && <Text>Nenhum dispositivo cadastrado.</Text>}
+          </Panel>
+        )}
+        {tab === "dashboard" && device && (
+          <>
+            <Panel>
+              <Text style={styles.title}>{device.nome}</Text>
+              <Text>{device.descricao}</Text>
+              <Text>
+                {device.status} · Último contato: {date(device.ultimoContato)}
+              </Text>
+              <Text>
+                O último contato não garante que o dispositivo esteja online.
+              </Text>
+              <Button
+                onPress={readOnce}
+                disabled={
+                  busy ||
+                  device.status !== "ACTIVE" ||
+                  !device.capacidades.supportsOnDemand ||
+                  requests.some((r) => pending.includes(r.status))
+                }
+              >
+                {busy ? "Solicitando…" : "Solicitar leitura"}
+              </Button>
+              {device.historyOnly && <Text>Somente histórico. Este vínculo não permite novas leituras.</Text>}
+              {!device.historyOnly && !device.capacidades.supportsOnDemand && (
+                <Text>Aceita apenas envio espontâneo.</Text>
+              )}
+              {device.status !== 'LEGACY' && !device.historyOnly && (
+                <>
+                  <Button
+                    onPress={() => {
+                      setEditing(!editing);
+                      setName(device.nome);
+                      setDescription(device.descricao || "");
+                    }}
+                  >
+                    Editar dispositivo
+                  </Button>
+                  <Button onPress={() => action("rotate")}>
+                    Rotacionar credencial
+                  </Button>
+                  <Button onPress={() => action("revoke")}>Revogar</Button>
+                  <Button onPress={() => action("unlink")}>Desvincular</Button>
+                </>
+              )}
+              {editing && (
+                <>
+                  <Field
+                    label="Nome"
+                    value={name}
+                    onChangeText={setName}
+                    maxLength={80}
+                  />
+                  <Field
+                    label="Descrição"
+                    value={description}
+                    onChangeText={setDescription}
+                    maxLength={500}
+                  />
+                  <Button
+                    onPress={async () => {
+                      try {
+                        await iotService.patch(`/iot/devices/${deviceId}`, {
+                          nome: name,
+                          descricao: description,
+                        });
+                        setEditing(false);
+                        await loadDevices();
+                      } catch (e) {
+                        setError(e.message);
+                      }
+                    }}
+                  >
+                    Salvar
+                  </Button>
+                </>
+              )}
+            </Panel>
+            {device.sensores.map((sensor) => (
+              <View key={sensor.sensorId}>
+                <MeasurementCard
+                  sensor={sensor}
+                  measurement={latest.find(
+                    (m) => m.sensorId === sensor.sensorId,
+                  )}
+                />
+                <IoTIndicators sensor={sensor} measurements={series} />
+              </View>
+            ))}
+          </>
+        )}
+        {tab === "history" && (
+          <>
+            <Panel>
+              <Text style={styles.title}>Filtros do histórico</Text>
+              {[
+                ["sensorId", "Sensor"],
+                ["sensorTipo", "Tipo"],
+                ["startDate", "De (ISO UTC)"],
+                ["endDate", "Até (ISO UTC)"],
+              ].map(([id, label]) => (
+                <Field
+                  key={id}
+                  label={label}
+                  value={filters[id]}
+                  autoCapitalize="none"
+                  onChangeText={(value) =>
+                    setFilters({ ...filters, [id]: value, page: 1 })
+                  }
+                />
+              ))}
+              <Button
+                onPress={() =>
+                  setFilters({
+                    ...filters,
+                    order: filters.order === "desc" ? "asc" : "desc",
+                    page: 1,
+                  })
+                }
+              >
+                {filters.order === "desc"
+                  ? "Mais recentes primeiro"
+                  : "Mais antigas primeiro"}
+              </Button>
+            </Panel>
+            {!rows.length && <Text>Nenhuma medição neste filtro.</Text>}
+            {rows.map((m) => (
+              <Panel key={m.id}>
+                <Text selectable>
+                  {m.deviceId} / {m.sensorId} · {m.sensorTipo}
+                </Text>
+                <Text style={styles.value}>
+                  {m.valor} {unit(m.unidade)}
+                </Text>
+                <Text>{date(m.timestamp)}</Text>
+                <Text>
+                  {m.metadata?.timestampOrigin === "collectedAt"
+                    ? "Coleta no dispositivo"
+                    : "Recebimento no servidor"}{" "}
+                  · {m.metadata?.origin || "PUSH"}
+                </Text>
+                {m.metadata?.requestId && (
+                  <Text selectable>Solicitação: {m.metadata.requestId}</Text>
+                )}
+                {m.metadata?.eventId && (
+                  <Button onPress={() => openEvent(m.metadata.eventId)}>
+                    Abrir leitura completa
+                  </Button>
+                )}
+              </Panel>
+            ))}
+            <Text>
+              Página {pagination.page} de {pagination.totalPages || 1} ·{" "}
+              {pagination.total} medições
+            </Text>
+            <View style={styles.row}>
+              <Button
+                disabled={filters.page <= 1}
+                onPress={() =>
+                  setFilters({ ...filters, page: filters.page - 1 })
+                }
+              >
+                Anterior
+              </Button>
+              <Button
+                disabled={filters.page >= pagination.totalPages}
+                onPress={() =>
+                  setFilters({ ...filters, page: filters.page + 1 })
+                }
+              >
+                Próxima
+              </Button>
+            </View>
+          </>
+        )}
+        {tab === "requests" && (
+          <>
+            {!requests.length && <Text>Nenhuma solicitação.</Text>}
+            {requests.map((r) => (
+              <Panel key={r.requestId}>
+                <Text style={styles.title}>{statuses[r.status]}</Text>
+                <Text selectable>{r.requestId}</Text>
+                <Text>
+                  {date(r.createdAt)} · Prazo {date(r.expiresAt)}
+                </Text>
+                {r.errorCode && <Text>{r.errorCode}</Text>}
+                {r.status === "COMPLETED" && (
+                  <Button onPress={() => openEvent(r.resultEventId)}>
+                    Ver resultado
+                  </Button>
+                )}
+                {pending.includes(r.status) && (
+                  <Button
+                    onPress={async () => {
+                      try {
+                        await iotService.post(
+                          `/iot/requests/${r.requestId}/cancel`,
+                        );
+                        await refresh();
+                      } catch (e) {
+                        setError(e.message);
+                      }
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                )}
+              </Panel>
+            ))}
+            <View style={styles.row}>
+              <Button
+                disabled={requestPage <= 1}
+                onPress={() => setRequestPage(requestPage - 1)}
+              >
+                Anterior
+              </Button>
+              <Text>{requestPage}</Text>
+              <Button
+                disabled={requestPage >= requestPages}
+                onPress={() => setRequestPage(requestPage + 1)}
+              >
+                Próxima
+              </Button>
+            </View>
+          </>
+        )}
+        {tab === "notifications" && (
+          <>
+            {!!notifications.error && (
+              <Text style={styles.error}>{notifications.error}</Text>
+            )}
+            {!notes.length && <Text>Nenhuma notificação.</Text>}
+            {notes.map((n) => (
+              <Panel key={n.notificationId}>
+                <Text style={styles.title}>
+                  {n.title} {!n.readAt && "•"}
+                </Text>
+                <Text>{n.message}</Text>
+                <Text>{date(n.createdAt)}</Text>
+                <Button onPress={() => notifications.open(n)}>
+                  Ver resultado / solicitação
+                </Button>
+                {!n.readAt && (
+                  <Button
+                    onPress={async () => {
+                      try {
+                        await notifications.markRead(n);
+                        await refresh();
+                      } catch (e) {
+                        setError(e.message);
+                      }
+                    }}
+                  >
+                    Marcar como lida
+                  </Button>
+                )}
+              </Panel>
+            ))}
+            <View style={styles.row}>
+              <Button
+                disabled={notificationPage <= 1}
+                onPress={() => setNotificationPage(notificationPage - 1)}
+              >
+                Anterior
+              </Button>
+              <Text>{notificationPage}</Text>
+              <Button
+                disabled={notificationPage >= notificationPages}
+                onPress={() => setNotificationPage(notificationPage + 1)}
+              >
+                Próxima
+              </Button>
+            </View>
+          </>
+        )}
+        {result && (
+          <Panel>
+            <Text style={styles.title}>Resultado da leitura</Text>
+            <Button onPress={() => setResult(null)}>Fechar resultado</Button>
+            {result.map((m) => (
+              <Text key={m._id || m.id}>
+                {m.sensorId}: {m.valor} {unit(m.unidade)} · {date(m.timestamp)}
+              </Text>
+            ))}
+          </Panel>
+        )}
+      </ScrollView>
+    </Screen>
+  );
+}

@@ -11,6 +11,7 @@ export default function AppTabsLayout() {
     <Tabs.Screen name="index" options={{ title: 'Início', tabBarLabel: 'Início' }} />
     <Tabs.Screen name="calculators" options={{ title: 'Calculadoras', tabBarLabel: 'Calcular' }} />
     <Tabs.Screen name="history" options={{ href: user ? undefined : null, title: 'Histórico', tabBarLabel: 'Histórico' }} />
+    <Tabs.Screen name="iot" options={{ href: user ? undefined : null, title: 'Meu IoT', tabBarLabel: 'IoT' }} />
     <Tabs.Screen name="profile" options={{ title: user ? 'Perfil' : 'Entrar', tabBarLabel: user ? 'Perfil' : 'Entrar' }} />
     <Tabs.Screen name="favorites" options={{ href: null, title: 'Favoritos' }} />
     <Tabs.Screen name="custom-functions" options={{ href: null, title: 'Funções personalizadas' }} />

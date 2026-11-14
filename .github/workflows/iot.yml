@@ -1,0 +1,24 @@
+name: IoT mobile
+on:
+  pull_request:
+  push:
+    branches: [main, 'feat/SCRUM-81-*']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - name: Verify JavaScript sources and imports
+        run: node node_modules/typescript/bin/tsc --noEmit --allowJs --checkJs false --jsx react-native --skipLibCheck --target es2022 --moduleResolution bundler --module preserve 'src/app/(app)/iot.js' src/contexts/IoTNotificationContext.js src/services/iotService.js
+      - run: npx expo export --platform web
+        env:
+          EXPO_PUBLIC_LOGIN_API_URL: https://loginapiceos.onrender.com

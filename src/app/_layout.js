@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { LoadingState } from '../components/Feedback';
+import { IoTNotificationProvider } from '../contexts/IoTNotificationContext';
 
 function NavigationGate() {
   const { user, isLoading } = useAuth();
@@ -13,7 +14,7 @@ function NavigationGate() {
 
   useEffect(() => {
     if (isLoading) return;
-    const privateScreens = ['history', 'profile', 'favorites', 'custom-functions'];
+    const privateScreens = ['history', 'profile', 'favorites', 'custom-functions', 'iot'];
     const isPrivateScreen = segments[0] === '(app)' && privateScreens.includes(segments[1]);
 
     // A área de estudos é pública, como na versão web. Só os dados pessoais
@@ -32,5 +33,5 @@ function NavigationGate() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><AuthProvider><View style={{ flex: 1 }}><StatusBar style="light" /><NavigationGate /></View></AuthProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><AuthProvider><IoTNotificationProvider><View style={{ flex: 1 }}><StatusBar style="light" /><NavigationGate /></View></IoTNotificationProvider></AuthProvider></SafeAreaProvider>;
 }
