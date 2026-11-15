@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-14T19:53:10.967Z",
+  "platform": "Pixel_5 / Android 17 / Expo Go 57.0.9",
+  "scope": "real emulator UI, local disposable Express and MongoDB, explicit simulated device; no Azure in this UI path",
+  "deviceId": "ceos-82bc3dc9-031c-4959-b8e1-407c627dce92",
+  "requestId": "a315c61d-d49a-4489-9054-7ef296069e38",
+  "checked": [
+    "login",
+    "empty inventory",
+    "register four sensors",
+    "pair via local HTTP API",
+    "manual inventory refresh",
+    "UI READ_ONCE",
+    "navigate away to calculators",
+    "global notification inside Functions calculator",
+    "notification opens completed request and four-sensor result",
+    "units, timestamps and sensor identifiers",
+    "Secure Store restores session after process restart",
+    "history persists after restart",
+    "logout confirmation and anonymous UI"
+  ],
+  "screenshots": [
+    {
+      "name": "empty.png",
+      "bytes": 156227,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "9c62f1c0af7c5a04725d006b232f55fc6262a0a3af9b3c45252af3ba4f05dcf9"
+    },
+    {
+      "name": "global-notification.png",
+      "bytes": 521906,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "340dc5667c5f76395ba5b21ea9d27e81589715ac01c57c4228b933fdce3ce08d"
+    },
+    {
+      "name": "global-on-calculator.png",
+      "bytes": 177867,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "8fea4e1bf634375ccb6a4991a6e80189cfaa339bb7c949150d52348ca9f0145e"
+    },
+    {
+      "name": "history-after-restart.png",
+      "bytes": 222573,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "34d8c7a756f6a5ac562bd71cf380b9d592b3bbb92d0dbf7f1fbdbe05035ac530"
+    },
+    {
+      "name": "logged-out.png",
+      "bytes": 151112,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "b9401a9453391ad9955237cc3213400cce15b15b7c3530641e95fc5471687361"
+    },
+    {
+      "name": "logout.png",
+      "bytes": 164626,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "c6ff3381d008aebbd14c96f1c62bc89112c7fcbab0742ac2761d7cafb1c4ebad"
+    },
+    {
+      "name": "result.png",
+      "bytes": 215961,
+      "width": 1080,
+      "height": 2340,
+      "sha256": "ff54171a85724661e9572fe5a4d62084633476ab09963ee527a8ee69ed6c1f4f"
+    }
+  ],
+  "limits": [
+    "iOS bundle export only; no iOS UI execution",
+    "no signed build or store distribution",
+    "no physical device or Wokwi execution",
+    "Web browser unavailable",
+    "offline/error UI presentation not separately exercised in emulator; API/runtime failures tested separately"
+  ]
+}

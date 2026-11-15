@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-14T20:38:49.771Z",
+  "platform": "Android 17 / Expo Go 57.0.9 / Hermes",
+  "scope": "fresh Metro after npm ci, local disposable backend; login and IoT request link with UTF-8, plus and malformed percent bytes",
+  "requestId": "a315c61d-d49a-4489-9054-7ef296069e38",
+  "result": "completed request and all four persisted sensor values shown",
+  "screenshot": "decoder-native-query.png",
+  "screenshotSha256": "74c39108dd0a4f628d86f4d433c968d7b23ed0543d4dba18590b5486449b1fc6",
+  "decoderSourceSha256": "2309572be70e0e1befa16ee6ab8997301d225cd663483881ebf1560fa7a23d9b",
+  "apiClientSourceSha256": "23bdd64e05d599a4ec8a8639f217d1f8e2a3cc63766b0fbe816d547c9f3cc4e1",
+  "log": {
+    "pid": "12958",
+    "fatalExceptionLines": 0,
+    "reactNativeErrorLines": 0
+  },
+  "limitations": [
+    "large malicious input exercised in isolated Node worker, not sent as a 224KB Android intent",
+    "iOS export only, not executed",
+    "UI path uses local MongoDB/Express, not Azure"
+  ]
+}

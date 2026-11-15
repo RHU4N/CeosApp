@@ -19,9 +19,9 @@ Copy-Item .env.example .env
 npx.cmd expo start --clear --lan --port 8082
 ```
 
-No Android Emulator, os valores padrão `http://10.0.2.2:8081` e `http://10.0.2.2:8080` alcançam os backends locais. Em um aparelho físico ou Expo Go, substitua ambos por um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico. O Expo usa a porta `8082` neste projeto porque a `8081` já pertence à LoginAPICeos.
+O exemplo usa as APIs Azure públicas, que funcionam tanto no emulador quanto no aparelho físico. Para desenvolver com backends locais, configure `.env.local`: no Android Emulator, use `http://10.0.2.2:8081` e `http://10.0.2.2:8080`; em aparelho físico, use um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico. O Expo usa a porta `8082` neste projeto porque a `8081` pode pertencer à LoginAPICeos local.
 
-No terminal do Expo: pressione `a` para Android, `i` para iOS (macOS/Xcode) ou leia o QR Code pelo Expo Go. Execute os backends LoginAPICeos e MathAPI antes de testar operações remotas.
+No terminal do Expo: pressione `a` para Android, `i` para iOS (macOS/Xcode) ou leia o QR Code pelo Expo Go. Os backends locais só precisam ser executados se você tiver escolhido URLs locais.
 
 ## Organização
 
@@ -44,6 +44,8 @@ As tabs oferecem Início, Calculadoras, Histórico e Perfil. Favoritos, funçõe
 - O access token e refresh token ficam no SecureStore. O perfil, que não é segredo, é mantido no AsyncStorage. O `AuthContext` restaura a sessão antes de liberar rotas privadas e renova o access token com o refresh token quando necessário.
 
 As variáveis `EXPO_PUBLIC_LOGIN_API_URL` e `EXPO_PUBLIC_MATH_API_URL` são URLs, portanto podem ser expostas no bundle. Não inclua segredos, credenciais nem JWT em variáveis `EXPO_PUBLIC_`.
+
+Produção usa Login `https://loginapi-ceos.azurewebsites.net` e Math `https://mathapi-ceos.azurewebsites.net`, definidos em `.env.production` e como fallback nativo de release. O Mobile acessa Login diretamente com Bearer; `/api/login` é um proxy exclusivo do Web Vercel. Variáveis explícitas do ambiente/EAS ou `.env.local` podem substituir esses valores: confira o ambiente usado ao gerar cada versão. As URLs são incorporadas ao bundle; aplicativos já instalados precisam receber uma nova versão ou uma atualização compatível do bundle para mudar de destino. Referência: [variáveis no Expo](https://docs.expo.dev/guides/environment-variables/).
 
 ## Estado atual e próximas evoluções
 

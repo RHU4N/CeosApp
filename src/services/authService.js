@@ -31,6 +31,8 @@ export const authService = {
       method: "POST",
       auth: true,
       headers: mobileHeaders,
+      retrySession: false,
+      notifyUnauthorized: false,
     });
   },
   register(data) {

@@ -52,9 +52,9 @@ function resolveApiUrl(configuredUrl, port, productionUrl) {
 }
 
 export const loginApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081, 'https://loginapiceos.onrender.com'),
+  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081, 'https://loginapi-ceos.azurewebsites.net'),
 );
 
 export const mathApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://mathapi.onrender.com'),
+  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://mathapi-ceos.azurewebsites.net'),
 );
