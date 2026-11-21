@@ -20,7 +20,7 @@ function load(relative, dependencies = {}) {
   });
   const module = { exports: {} };
   new Function("require", "module", "exports", code)(
-    (name) => dependencies[name] || require(name),
+    (name) => dependencies[name] || require(name.startsWith('.') ? path.resolve(path.dirname(filename), name) : name),
     module,
     module.exports,
   );
@@ -54,7 +54,7 @@ test("native measurement cards and indicators retain real units, sensor identity
   const html = renderToStaticMarkup(
     React.createElement(ui.MeasurementCard, { sensor, measurement: row }),
   );
-  assert.match(html, /25.6 °C/);
+  assert.match(html, /25,6 °C/);
   assert.match(html, /temp/);
   assert.match(html, /Recebido no servidor/);
   const indicators = renderToStaticMarkup(
@@ -67,6 +67,18 @@ test("native measurement cards and indicators retain real units, sensor identity
     }),
   );
   assert.doesNotMatch(indicators, /99/);
+});
+
+test('IoT apresenta pt-BR sem traduzir enums nem alterar números do transporte', () => {
+  const ui = load('src/components/iot/presentation.js');
+  const row = Object.freeze({ status: 'QUEUED', valor: 1013.16, unidade: 'hPa' });
+  assert.equal(ui.statuses[row.status], 'Na fila');
+  assert.equal(ui.number(row.valor), '1.013,16');
+  assert.equal(ui.unit(row.unidade), 'hPa');
+  assert.equal(ui.deviceStatus('PROVISIONING'), 'Aguardando pareamento');
+  assert.equal(ui.measurementOrigin('READ_ONCE'), 'Medição solicitada');
+  assert.equal(ui.requestError('SENSOR_FAILURE'), 'Não foi possível ler os sensores.');
+  assert.deepEqual(row, { status: 'QUEUED', valor: 1013.16, unidade: 'hPa' });
 });
 test("mobile uses existing bearer session, preserves pagination and sends an idempotency key over real HTTP", async () => {
   const seen = [];
