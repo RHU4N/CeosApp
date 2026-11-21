@@ -5,11 +5,13 @@ import { CalculationGuide } from '../../components/CalculationGuide';
 import { CeosFooter } from '../../components/CeosFooter';
 import { CeosHeader } from '../../components/CeosHeader';
 import { ChoiceChips } from '../../components/ChoiceChips';
+import { FavoriteToggle } from '../../components/FavoriteToggle';
 import { ErrorMessage } from '../../components/Feedback';
 import { CalculationExplanation } from '../../components/CalculationExplanation';
 import { FormInput } from '../../components/FormInput';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { Screen } from '../../components/Screen';
+import { getCalculatorByKey } from '../../constants/calculatorCatalog';
 import { colors, getAreaTheme, shadow } from '../../constants/theme';
 import { buildMatrixExplanation } from '../../domain/explanations';
 import { useAuth } from '../../contexts/AuthContext';
@@ -79,6 +81,7 @@ export default function MatrixCalculatorScreen() {
   const { user } = useAuth();
   const { speak } = useTTS();
   const theme = getAreaTheme('matematica');
+  const matrixCalculator = getCalculatorByKey('matrizes');
   const [operation, setOperation] = useState('soma');
   const [rowsA, setRowsA] = useState(2); const [columnsA, setColumnsA] = useState(2);
   const [rowsB, setRowsB] = useState(2); const [columnsB, setColumnsB] = useState(2);
@@ -157,6 +160,7 @@ export default function MatrixCalculatorScreen() {
   return <Screen><CeosHeader back /><KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', default: undefined })}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <View style={styles.breadcrumb}><Text onPress={() => router.replace('/(app)')} style={styles.link}>Céos</Text><Text style={styles.separator}>›</Text><Text onPress={() => router.replace('/(app)/calculators?area=matematica')} style={styles.link}>Matemática</Text><Text style={styles.separator}>›</Text><Text style={styles.current}>Matrizes</Text></View>
     <Text style={styles.title}>Matrizes</Text><Text style={styles.subtitle}>Adicione, subtraia ou multiplique matrizes como no CEOS Web.</Text>
+    <FavoriteToggle resourceId={matrixCalculator?.resourceId || 'calc:matematica:matrizes'} resourceType="calculation" nome={matrixCalculator?.title || 'Matrizes'} descricao={matrixCalculator?.detail} metadata={{ route: '/calculator/matrizes', area: 'matematica' }} theme={theme} />
     <View style={styles.card}><ChoiceChips label="Operação" value={operation} options={operations} onChange={(next) => { setOperation(next); setError(''); setResult(null); setExplanation(null); }} disabled={loading} color={theme.color} />
       <Text style={styles.notice}>{compatibility}</Text>
       <View style={styles.dimensions}><FormInput label="Linhas A" value={String(rowsA)} onChangeText={updateRowsA} keyboardType="number-pad" editable={!loading} /><FormInput label="Colunas A" value={String(columnsA)} onChangeText={updateColumnsA} keyboardType="number-pad" editable={!loading} /><FormInput label="Linhas B" value={String(rowsB)} onChangeText={updateRowsB} keyboardType="number-pad" editable={!loading} /><FormInput label="Colunas B" value={String(columnsB)} onChangeText={updateColumnsB} keyboardType="number-pad" editable={!loading} /></View>

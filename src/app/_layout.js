@@ -4,6 +4,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
+import { FavoritesProvider } from '../contexts/FavoritesContext';
 import { LoadingState } from '../components/Feedback';
 import { IoTNotificationProvider } from '../contexts/IoTNotificationContext';
 
@@ -33,5 +34,5 @@ function NavigationGate() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><AuthProvider><IoTNotificationProvider><View style={{ flex: 1 }}><StatusBar style="light" /><NavigationGate /></View></IoTNotificationProvider></AuthProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><AuthProvider><FavoritesProvider><IoTNotificationProvider><View style={{ flex: 1 }}><StatusBar style="light" /><NavigationGate /></View></IoTNotificationProvider></FavoritesProvider></AuthProvider></SafeAreaProvider>;
 }
