@@ -1,8 +1,12 @@
 import { mathApiUrl } from '../config/env';
 import { request } from './apiClient';
 
+async function mathRequestFull(path, data) {
+  return request(`${mathApiUrl}${path}`, { method: 'POST', body: data });
+}
+
 async function mathRequest(path, data) {
-  const payload = await request(`${mathApiUrl}${path}`, { method: 'POST', body: data });
+  const payload = await mathRequestFull(path, data);
 
   if (
     payload
@@ -15,6 +19,8 @@ async function mathRequest(path, data) {
 
   return payload;
 }
+
+export { mathRequestFull };
 
 export const mathService = {
   calculateFunction(tipo, data) {
@@ -61,5 +67,14 @@ export const mathService = {
   },
   calculateSolutions(tipo, data) {
     return mathRequest(`/solucoes/${tipo}`, data);
+  },
+  calculateStoichiometry(action, data) {
+    return mathRequestFull(`/estequiometria/${action}`, data);
+  },
+  calculateThermochemistry(action, data) {
+    return mathRequestFull(`/termoquimica/${action}`, data);
+  },
+  calculateDewPoint(data) {
+    return mathRequestFull('/termologia/ponto-de-orvalho', data);
   },
 };
