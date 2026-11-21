@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_LOGIN_API_URL": "https://loginapi-ceos.azurewebsites.net",
+        "EXPO_PUBLIC_MATH_API_URL": "https://mathapi-ceos.azurewebsites.net"
+      }
+    }
+  }
+}

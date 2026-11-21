@@ -58,3 +58,9 @@ export const loginApiUrl = withoutTrailingSlash(
 export const mathApiUrl = withoutTrailingSlash(
   resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://mathapi-ceos.azurewebsites.net'),
 );
+
+if (__DEV__ && /azurewebsites\.net/i.test(`${loginApiUrl} ${mathApiUrl}`)) {
+  // Aviso apenas informativo: em desenvolvimento, cadastro/histórico/favoritos gravam dados reais.
+  // Use `npm run start:isolated` para trabalhar com APIs locais.
+  console.warn('[CEOS] Modo desenvolvimento apontando para a PRODUÇÃO (' + loginApiUrl + '). Use "npm run start:isolated" para não gravar dados reais.');
+}
