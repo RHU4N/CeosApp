@@ -78,7 +78,7 @@ export const calculators = [
     title: 'Cinemática',
     detail: 'Velocidade, aceleração e movimento.',
     route: '/calculator/cinetica',
-    image: require('../../assets/web/cinetica.jpg'),
+    image: require('../../assets/web/cinetica.png'),
   },
   {
     key: 'dinamica',
