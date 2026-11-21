@@ -12,6 +12,7 @@ import { Screen } from "../../components/Screen";
 import { useAuth } from "../../contexts/AuthContext";
 import { useIoTNotifications } from "../../contexts/IoTNotificationContext";
 import { iotService } from "../../services/iotService";
+import { number, deviceStatus, sensorType, measurementOrigin, requestError } from '../../components/iot/presentation';
 import {
   Button,
   Field,
@@ -242,7 +243,7 @@ export default function IoTScreen() {
         <Button onPress={manualRefresh}>Atualizar</Button>
         <View style={styles.row}>
           {[
-            ["dashboard", "Dashboard"],
+            ["dashboard", "Painel"],
             ["devices", "Dispositivos"],
             ["add", "Adicionar"],
             ["history", "Histórico"],
@@ -285,7 +286,7 @@ export default function IoTScreen() {
                 <Text style={styles.title}>{d.nome}</Text>
                 <Text>{d.descricao}</Text>
                 <Text>
-                  {d.status} · {d.sensores.length} sensores
+                  {deviceStatus(d.status)} · {d.sensores.length} sensores
                 </Text>
                 <Text selectable>{d.deviceId}</Text>
                 <Text>Último contato: {date(d.ultimoContato)}</Text>
@@ -327,7 +328,7 @@ export default function IoTScreen() {
               <Text style={styles.title}>{device.nome}</Text>
               <Text>{device.descricao}</Text>
               <Text>
-                {device.status} · Último contato: {date(device.ultimoContato)}
+                {deviceStatus(device.status)} · Último contato: {date(device.ultimoContato)}
               </Text>
               <Text>
                 O último contato não garante que o dispositivo esteja online.
@@ -449,17 +450,17 @@ export default function IoTScreen() {
             {rows.map((m) => (
               <Panel key={m.id}>
                 <Text selectable>
-                  {m.deviceId} / {m.sensorId} · {m.sensorTipo}
+                  {m.deviceId} / {m.sensorId} · {sensorType(m.sensorTipo)}
                 </Text>
                 <Text style={styles.value}>
-                  {m.valor} {unit(m.unidade)}
+                  {number(m.valor)} {unit(m.unidade)}
                 </Text>
                 <Text>{date(m.timestamp)}</Text>
                 <Text>
                   {m.metadata?.timestampOrigin === "collectedAt"
                     ? "Coleta no dispositivo"
                     : "Recebimento no servidor"}{" "}
-                  · {m.metadata?.origin || "PUSH"}
+                  · {measurementOrigin(m.metadata?.origin)}
                 </Text>
                 {m.metadata?.requestId && (
                   <Text selectable>Solicitação: {m.metadata.requestId}</Text>
@@ -505,7 +506,7 @@ export default function IoTScreen() {
                 <Text>
                   {date(r.createdAt)} · Prazo {date(r.expiresAt)}
                 </Text>
-                {r.errorCode && <Text>{r.errorCode}</Text>}
+                {r.errorCode && <Text>{requestError(r.errorCode)} Código: {r.errorCode}</Text>}
                 {r.status === "COMPLETED" && (
                   <Button onPress={() => openEvent(r.resultEventId)}>
                     Ver resultado
@@ -601,7 +602,7 @@ export default function IoTScreen() {
             <Button onPress={() => setResult(null)}>Fechar resultado</Button>
             {result.map((m) => (
               <Text key={m._id || m.id}>
-                {m.sensorId}: {m.valor} {unit(m.unidade)} · {date(m.timestamp)}
+                {m.sensorId}: {number(m.valor)} {unit(m.unidade)} · {date(m.timestamp)}
               </Text>
             ))}
           </Panel>

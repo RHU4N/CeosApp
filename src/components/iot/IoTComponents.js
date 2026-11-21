@@ -1,18 +1,7 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { colors } from "../../constants/theme";
-export const unit = (value) => (value === "C" ? "°C" : value);
-export const date = (value) =>
-  value ? new Date(value).toLocaleString("pt-BR") : "Sem comunicação";
-export const statuses = {
-  QUEUED: "Na fila",
-  WAITING_FOR_DEVICE: "Aguardando dispositivo",
-  MEASURING: "Medindo",
-  PROCESSING: "Persistindo medições",
-  COMPLETED: "Concluída",
-  FAILED: "Falhou",
-  EXPIRED: "Offline / prazo esgotado",
-  CANCELLED: "Cancelada",
-};
+import { unit, date, number, sensorType } from './presentation';
+export { unit, date, statuses } from './presentation';
 export const pending = [
   "QUEUED",
   "WAITING_FOR_DEVICE",
@@ -53,11 +42,11 @@ export function MeasurementCard({ sensor, measurement }) {
       <Text style={styles.title}>{sensor.nome}</Text>
       <Text style={styles.value}>
         {measurement
-          ? `${measurement.valor} ${unit(measurement.unidade)}`
+          ? `${number(measurement.valor)} ${unit(measurement.unidade)}`
           : "Sem medição"}
       </Text>
       <Text>
-        {sensor.sensorId} · {sensor.tipo}
+        {sensor.sensorId} · {sensorType(sensor.tipo)}
       </Text>
       {measurement && (
         <>
@@ -76,7 +65,7 @@ export function MeasurementCard({ sensor, measurement }) {
 export function IoTIndicators({ sensor, measurements }) {
   const values = measurements
     .filter(
-      (m) => m.sensorId === sensor.sensorId && m.unidade === sensor.unidade,
+      (m) => m.sensorId === sensor.sensorId && m.unidade === sensor.unidade && Number.isFinite(m.valor) && Number.isFinite(Date.parse(m.timestamp)),
     )
     .slice(0, 8)
     .reverse();
@@ -91,7 +80,7 @@ export function IoTIndicators({ sensor, measurements }) {
       {values.map((m) => (
         <View key={m.id || m._id} style={styles.sample}>
           <Text>
-            {date(m.timestamp)} · {m.valor} {unit(m.unidade)}
+            {date(m.timestamp)} · {number(m.valor)} {unit(m.unidade)}
           </Text>
           <View style={styles.track}>
             <View
@@ -104,8 +93,8 @@ export function IoTIndicators({ sensor, measurements }) {
         </View>
       ))}
       <Text>
-        Indicadores relativos entre {Number.isFinite(min) ? min : "—"} e{" "}
-        {Number.isFinite(max) ? max : "—"} {unit(sensor.unidade)}.
+        Indicadores relativos entre {number(min)} e{" "}
+        {number(max)} {unit(sensor.unidade)}. Somente amostras recebidas, sem interpolação.
       </Text>
     </Panel>
   );

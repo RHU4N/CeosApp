@@ -36,8 +36,8 @@ export function Provisioning({ value, onClose }) {
         Token exibido uma única vez. Expira em 15 minutos. Não publique em
         projetos Wokwi.
       </Text>
-      <Text selectable>deviceId: {value.device.deviceId}</Text>
-      <Text selectable>provisioningToken: {value.provisioningToken}</Text>
+      <Text selectable>Identificador do dispositivo: {value.device.deviceId}</Text>
+      <Text selectable>Token de pareamento: {value.provisioningToken}</Text>
       <Text>
         Envie os dois campos por HTTPS para /iot/device/pair na API CEOS e
         guarde o deviceToken retornado no firmware. Medições: Azure Function
@@ -73,7 +73,7 @@ export function IoTDeviceSetup({ onSaved }) {
       });
       onSaved(result);
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof SyntaxError ? 'JSON dos sensores inválido. Verifique a lista antes de cadastrar.' : e.message);
     } finally {
       setBusy(false);
     }
@@ -92,9 +92,9 @@ export function IoTDeviceSetup({ onSaved }) {
         <Switch
           value={remote}
           onValueChange={setRemote}
-          accessibilityLabel="Suporta comandos READ_ONCE"
+          accessibilityLabel="Permite medições sob demanda"
         />
-        <Text>Firmware suporta READ_ONCE e polling</Text>
+        <Text>Dispositivo permite medir sob demanda e consultar comandos</Text>
       </View>
       <Field
         label="Sensores (JSON editável)"
