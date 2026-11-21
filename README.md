@@ -47,6 +47,17 @@ As variáveis `EXPO_PUBLIC_LOGIN_API_URL` e `EXPO_PUBLIC_MATH_API_URL` são URLs
 
 Produção usa Login `https://loginapi-ceos.azurewebsites.net` e Math `https://mathapi-ceos.azurewebsites.net`, definidos em `.env.production` e como fallback nativo de release. O Mobile acessa Login diretamente com Bearer; `/api/login` é um proxy exclusivo do Web Vercel. Variáveis explícitas do ambiente/EAS ou `.env.local` podem substituir esses valores: confira o ambiente usado ao gerar cada versão. As URLs são incorporadas ao bundle; aplicativos já instalados precisam receber uma nova versão ou uma atualização compatível do bundle para mudar de destino. Referência: [variáveis no Expo](https://docs.expo.dev/guides/environment-variables/).
 
+## Ambientes e APK de teste
+
+| Ambiente | Como | APIs |
+|---|---|---|
+| Desenvolvimento isolado | `npm run start:isolated` | locais (`localhost`; no emulador vira `10.0.2.2`) — não grava dados reais |
+| Desenvolvimento padrão | `npx expo start` com `.env` copiado de `.env.example` | **produção** (grava dados reais; o app avisa no console) |
+| Preview (APK interno) | perfil `preview` de `eas.json` | produção, definido explicitamente no perfil |
+| Release | `.env.production` | produção |
+
+`eas.json` define apenas o perfil `preview` (distribuição interna, APK). Não há perfil de loja, `channel` nem EAS Update. O `android.package` ainda **não está definido** em `app.json`: defina o identificador definitivo antes de gerar o APK (`eas build --platform android --profile preview`, exige `eas login`; builds na nuvem podem ter fila/limites do plano gratuito). O Expo SDK 57 documenta JDK 17 para builds locais Android; JDK 25 não é suportado.
+
 ## Estado atual e próximas evoluções
 
 A base cobre login, cadastro, perfil, funções/combinações/financeiro, histórico, favoritos e listagem de funções personalizadas. Física, química, criação/edição de funções personalizadas e recuperação de senha permanecem preparadas para stories específicas; seus contratos não foram inventados no mobile.
