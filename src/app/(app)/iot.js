@@ -12,7 +12,8 @@ import { Screen } from "../../components/Screen";
 import { useAuth } from "../../contexts/AuthContext";
 import { useIoTNotifications } from "../../contexts/IoTNotificationContext";
 import { iotService } from "../../services/iotService";
-import { number, deviceStatus, sensorType, measurementOrigin, requestError } from '../../components/iot/presentation';
+import { number, deviceStatus, sensorType, measurementOrigin, requestError, connectionStatus } from '../../components/iot/presentation';
+import { IoTPairDevice } from "../../components/iot/IoTPairDevice";
 import {
   Button,
   Field,
@@ -41,6 +42,7 @@ export default function IoTScreen() {
   const params = useLocalSearchParams();
   const notifications = useIoTNotifications();
   const [tab, setTab] = useState("dashboard");
+  const [showManual, setShowManual] = useState(false);
   const [devices, setDevices] = useState([]);
   const [deviceId, setDeviceId] = useState("");
   const [latest, setLatest] = useState([]);
@@ -197,12 +199,15 @@ export default function IoTScreen() {
       setError(e.message);
     }
   }
-  function action(name) {
+  function action(name, id = deviceId) {
+    const questions = {
+      rotate: "Invalidar a credencial atual e gerar pareamento?",
+      revoke: "Desconectar este dispositivo? Ele deixa de enviar medições até ser associado de novo. O histórico é preservado.",
+      unlink: "Remover este dispositivo da sua conta? As medições anteriores continuam no histórico.",
+    };
     Alert.alert(
       "Confirmar alteração",
-      name === "rotate"
-        ? "Invalidar a credencial atual e gerar pareamento?"
-        : "Revogar acesso? O histórico será preservado.",
+      questions[name],
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -211,9 +216,11 @@ export default function IoTScreen() {
           onPress: async () => {
             try {
               const r = await iotService.post(
-                `/iot/devices/${deviceId}/${name}`,
+                `/iot/devices/${id}/${name}`,
               );
               if (r.provisioningToken) setProvision(r);
+              if (name === "revoke") setMessage("Dispositivo desconectado. Para reconectar, ligue-o e digite o novo código em Adicionar.");
+              if (name === "unlink") setMessage("Dispositivo removido. O histórico foi preservado.");
               await manualRefresh();
             } catch (e) {
               setError(e.message);
@@ -265,39 +272,76 @@ export default function IoTScreen() {
           <Provisioning value={provision} onClose={() => setProvision(null)} />
         )}
         {tab === "add" && (
-          <IoTDeviceSetup
-            onSaved={(value) => {
-              setProvision(value);
-              setDeviceId(value.device.deviceId);
-              setTab("devices");
-              loadDevices();
-            }}
-          />
+          <>
+            <IoTPairDevice
+              onPaired={(value) => {
+                setDeviceId(value.device.deviceId);
+                setMessage(
+                  value.reconnected
+                    ? "Dispositivo reconectado. O histórico foi mantido; a conexão é concluída em alguns segundos."
+                    : "Dispositivo associado. Ele concluirá a conexão em alguns segundos.",
+                );
+                setTab("devices");
+                loadDevices().catch((e) => setError(e.message));
+              }}
+            />
+            <Button onPress={() => setShowManual(!showManual)}>
+              {showManual ? "Ocultar configuração manual" : "Configuração manual (desenvolvimento)"}
+            </Button>
+            {showManual && (
+              <IoTDeviceSetup
+                onSaved={(value) => {
+                  setProvision(value);
+                  setDeviceId(value.device.deviceId);
+                  setTab("devices");
+                  loadDevices();
+                }}
+              />
+            )}
+          </>
         )}
         {tab === "devices" && (
           <>
+            <Text style={styles.title}>Meus dispositivos IoT</Text>
             {!devices.length && (
               <Text>
-                Nenhum dispositivo cadastrado. Adicione seu equipamento.
+                Nenhum dispositivo associado. Use “Adicionar” e digite o código exibido pelo equipamento.
               </Text>
             )}
             {devices.map((d) => (
               <Panel key={d.deviceId}>
                 <Text style={styles.title}>{d.nome}</Text>
-                <Text>{d.descricao}</Text>
+                {!!d.conexao && (
+                  <Text accessibilityLabel={`Estado: ${connectionStatus(d.conexao)}`} style={{ fontWeight: "700" }}>
+                    ● {connectionStatus(d.conexao)}
+                  </Text>
+                )}
+                {!!d.descricao && <Text>{d.descricao}</Text>}
                 <Text>
-                  {deviceStatus(d.status)} · {d.sensores.length} sensores
+                  {d.modelo || d.tipoDispositivo || deviceStatus(d.status)} · {d.sensores.length} sensores
                 </Text>
-                <Text selectable>{d.deviceId}</Text>
+                <Text selectable>Identificador: {d.deviceId}</Text>
                 <Text>Último contato: {date(d.ultimoContato)}</Text>
+                {"ultimaMedicao" in d && (
+                  <Text>Última medição: {d.ultimaMedicao ? date(d.ultimaMedicao) : "Nenhuma ainda"}</Text>
+                )}
+                {d.conexao === "REVOGADO" && (
+                  <Text>Para reconectar, ligue o dispositivo e digite o novo código em Adicionar.</Text>
+                )}
                 <Button
                   onPress={() => {
                     setDeviceId(d.deviceId);
                     setTab("dashboard");
                   }}
                 >
-                  Abrir dispositivo
+                  Abrir painel
                 </Button>
+                {d.status === "ACTIVE" && (
+                  <Button onPress={() => action("revoke", d.deviceId)}>Desconectar</Button>
+                )}
+                {!d.legacy && !d.historyOnly && (
+                  <Button onPress={() => action("unlink", d.deviceId)}>Remover</Button>
+                )}
               </Panel>
             ))}
           </>
@@ -328,7 +372,7 @@ export default function IoTScreen() {
               <Text style={styles.title}>{device.nome}</Text>
               <Text>{device.descricao}</Text>
               <Text>
-                {deviceStatus(device.status)} · Último contato: {date(device.ultimoContato)}
+                {device.conexao ? connectionStatus(device.conexao) : deviceStatus(device.status)} · Último contato: {date(device.ultimoContato)}
               </Text>
               <Text>
                 O último contato não garante que o dispositivo esteja online.
@@ -362,8 +406,8 @@ export default function IoTScreen() {
                   <Button onPress={() => action("rotate")}>
                     Rotacionar credencial
                   </Button>
-                  <Button onPress={() => action("revoke")}>Revogar</Button>
-                  <Button onPress={() => action("unlink")}>Desvincular</Button>
+                  <Button onPress={() => action("revoke")}>Desconectar</Button>
+                  <Button onPress={() => action("unlink")}>Remover</Button>
                 </>
               )}
               {editing && (

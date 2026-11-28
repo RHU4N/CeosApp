@@ -230,3 +230,32 @@ test("a late rejected refresh cannot clear the next account's session", async ()
     assert.equal(resets, 0);
   } finally { global.fetch = originalFetch; }
 });
+test("associação por código: tela inicial pede o código, sem tokens, e helpers iguais ao Web", () => {
+  const native = { StyleSheet: { create: (s) => s } };
+  for (const name of ["View", "Text", "TextInput", "Pressable"])
+    native[name] = ({ children, accessibilityLabel }) =>
+      React.createElement("div", { "aria-label": accessibilityLabel }, children);
+  const deps = { "react-native": native, "../../constants/theme": { colors: {} } };
+  const ui = load("src/components/iot/IoTComponents.js", deps);
+  const presentation = load("src/components/iot/presentation.js");
+  const { IoTPairDevice } = load("src/components/iot/IoTPairDevice.js", {
+    ...deps,
+    "./IoTComponents": ui,
+    "./presentation": presentation,
+    "../../services/iotService": { iotService: { post: async () => ({}) } },
+  });
+  const html = renderToStaticMarkup(React.createElement(IoTPairDevice, { onPaired: () => {} }));
+  assert.match(html, /Código exibido no dispositivo/);
+  assert.match(html, /10 minutos/);
+  assert.doesNotMatch(html, /token/i);
+  assert.equal(presentation.formatPairingCode("k7p4qx9m"), "K7P4-QX9M");
+  assert.equal(presentation.formatPairingCode("O0I1L"), "");
+  assert.equal(presentation.isPairingCodeComplete("K7P4-QX9"), false);
+  assert.equal(presentation.connectionStatus("AGUARDANDO_MEDICOES"), "Aguardando medições");
+  assert.equal(presentation.connectionStatus("DESCONECTADO"), "Desconectado");
+  const web = path.join(__dirname, "..", "..", "Ceos", "src", "presentation", "iot", "presentation.js");
+  if (fs.existsSync(web)) {
+    const normalize = (f) => fs.readFileSync(f, "utf8").replace(/\r/g, "");
+    assert.equal(normalize(path.join(__dirname, "..", "src/components/iot/presentation.js")), normalize(web));
+  }
+});
