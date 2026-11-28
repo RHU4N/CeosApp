@@ -1,7 +1,8 @@
+import { formatResult } from '../formatResult';
 const number = (value) => Number(value);
 const fixed = (value) => (Number.isFinite(value) ? Number(value.toFixed(8)).toString() : String(value));
 const values = (data) => (data.numeros || []).map(number);
-const finalValue = (result) => (typeof result === 'string' ? result : JSON.stringify(result));
+const finalValue = (result) => formatResult(result);
 const step = (label, value) => ({ label, value: String(value) });
 const explanation = (operation, formula, substitution, steps, result, { units, note } = {}) => ({
   operation,

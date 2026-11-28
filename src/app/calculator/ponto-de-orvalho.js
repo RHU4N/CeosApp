@@ -45,6 +45,7 @@ import { useTTS } from '../../hooks/useTTS';
 import { iotService } from '../../services/iotService';
 import { mathService } from '../../services/mathService';
 import { userDataService } from '../../services/userDataService';
+import { formatResult } from '../../domain/formatResult';
 
 const MANUAL_GUIDE = {
   formula: 'γ = ln(UR/100) + (a·T)/(b+T); Td = (b·γ)/(a−γ)   (a=17.62, b=243.12)',
@@ -140,7 +141,7 @@ export default function PontoDeOrvalhoScreen() {
             await userDataService.saveHistory({
               tipo: 'Fisica:Termologia:PontoDeOrvalho',
               valores: parts.join(', '),
-              resultado: String(response?.resultado ?? JSON.stringify(response)),
+              resultado: formatResult(response?.resultado ?? response),
             });
           } catch (historyError) {
             if (mountedRef.current) {

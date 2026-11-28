@@ -5,16 +5,17 @@ const path = require('node:path');
 const test = require('node:test');
 const babel = require('@babel/core');
 
-function loadExplanations() {
-  const filename = path.join(__dirname, '..', 'src', 'domain', 'explanations', 'index.js');
+function loadModule(filename) {
   const source = fs.readFileSync(filename, 'utf8');
   const { code } = babel.transformSync(source, { plugins: ['@babel/plugin-transform-modules-commonjs'] });
   const module = { exports: {} };
-  new Function('module', 'exports', code)(module, module.exports);
+  const localRequire = (name) => (name.startsWith('.') ? loadModule(require.resolve(path.resolve(path.dirname(filename), name))) : require(name));
+  new Function('require', 'module', 'exports', code)(localRequire, module, module.exports);
   return module.exports;
 }
 
-const { buildCalculationExplanation, buildMatrixExplanation } = loadExplanations();
+const { buildCalculationExplanation, buildMatrixExplanation } = loadModule(path.join(__dirname, '..', 'src', 'domain', 'explanations', 'index.js'));
+const { formatResult } = loadModule(path.join(__dirname, '..', 'src', 'domain', 'formatResult.js'));
 
 const explanationCases = [
   ['funcao', 'funcao1', { a: 2, b: 3, x: 4 }, 'f(x) = ax + b', '2 × 4 = 8'],
@@ -75,7 +76,8 @@ test('as três operações matriciais explicam cada elemento da resposta', () =>
   [['soma', [[6, 8], [10, 12]], 4], ['subtracao', [[-4, -4], [-4, -4]], 4], ['multiplicacao', [[19, 22], [43, 50]], 4]].forEach(([operation, result, count]) => {
     const item = buildMatrixExplanation({ operation, a, b, result });
     assert.equal(item.steps.length, count);
-    assert.equal(item.finalResult, JSON.stringify(result));
+    assert.equal(item.finalResult, formatResult(result));
+    assert.doesNotMatch(item.finalResult, /[{}"]/);
   });
 });
 
@@ -105,4 +107,25 @@ test('explica cada elemento da multiplicação de matrizes', () => {
   const item = buildMatrixExplanation({ operation: 'multiplicacao', a: [[1, 2], [3, 4]], b: [[5, 6], [7, 8]], result: [[19, 22], [43, 50]] });
   assert.equal(item.formula, 'Cᵢⱼ = Σₖ AᵢₖBₖⱼ');
   assert.deepEqual(item.steps.map((entry) => entry.value), ['1 × 5 + 2 × 7 = 19', '1 × 6 + 2 × 8 = 22', '3 × 5 + 4 × 7 = 43', '3 × 6 + 4 × 8 = 50']);
+});
+
+test('resultados da API viram texto legível, nunca JSON cru', () => {
+  assert.equal(formatResult({ raizes: [-167] }), 'Raízes: -167');
+  assert.equal(formatResult({ raizes: [2, 3.5] }), 'Raízes: 2; 3,5');
+  assert.equal(formatResult({ raizes: [] }), 'Raízes: nenhuma raiz real');
+  assert.equal(formatResult({ resultado: 11 }), '11');
+  assert.equal(formatResult({ value: 0.1 + 0.2 }), '0,3');
+  assert.equal(formatResult({ delta: 1, raizes: [2, 3] }), 'Δ: 1\nRaízes: 2; 3');
+  assert.equal(formatResult({ velocidadeX: 3, alturaMaxima: 4 }), 'Velocidade horizontal: 3\nAltura maxima: 4');
+  assert.equal(formatResult([[1, 2], [3, 4]]), '[ 1   2 ]\n[ 3   4 ]');
+  assert.equal(formatResult(Infinity), 'infinito');
+  assert.equal(formatResult(null), '—');
+  assert.equal(formatResult('Velocidade média = 5'), 'Velocidade média = 5');
+  for (const sample of [{ raizes: [-167] }, { a: { b: [1] } }, [[1]], { x: true }])
+    assert.doesNotMatch(formatResult(sample), /[{}"]/);
+  const web = path.join(__dirname, '..', '..', 'Ceos', 'src', 'domain', 'formatResult.js');
+  if (fs.existsSync(web)) {
+    const read = (f) => fs.readFileSync(f, 'utf8').split(String.fromCharCode(13)).join('');
+    assert.equal(read(path.join(__dirname, '..', 'src', 'domain', 'formatResult.js')), read(web));
+  }
 });

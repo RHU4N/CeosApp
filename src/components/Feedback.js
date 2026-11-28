@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors, shadow } from '../constants/theme';
 import { CalculationExplanation } from './CalculationExplanation';
+import { formatResult } from '../domain/formatResult';
 
 export function ErrorMessage({ message }) {
   if (!message) return null;
@@ -11,21 +12,6 @@ export function ResultCard({ title = 'Resultado', value, explanation, theme = { 
   if (value === null || value === undefined) return null;
   const rendered = formatResult(value);
   return <View style={styles.resultWrap}><View style={styles.result}><Text style={styles.resultTitle}>{title}</Text><Text selectable style={styles.resultValue}>{rendered}</Text></View><CalculationExplanation explanation={explanation} theme={theme} /></View>;
-}
-
-const resultLabels = {
-  value: 'Resultado', resultado: 'Resultado', delta: 'Delta', raizes: 'Raízes',
-  raiz1: 'Raiz 1', raiz2: 'Raiz 2', x1: 'x₁', x2: 'x₂', x: 'x', y: 'y',
-  velocidadeX: 'Velocidade horizontal', velocidadeY: 'Velocidade vertical',
-};
-
-function formatResult(value) {
-  if (Array.isArray(value)) return value.map(formatResult).join(', ');
-  if (!value || typeof value !== 'object') return String(value);
-
-  return Object.entries(value)
-    .map(([key, item]) => `${resultLabels[key] || key}: ${formatResult(item)}`)
-    .join('\n');
 }
 
 export function LoadingState({ label = 'Carregando...' }) {
