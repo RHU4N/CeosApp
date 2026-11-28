@@ -64,7 +64,9 @@ test('as 39 operações não matriciais têm fórmula e resolução individualiz
   explanationCases.forEach(([kind, type, data, formula, detail]) => {
     const item = buildCalculationExplanation({ kind, type, data, result: 'resultado da API' });
     assert.equal(item.formula, formula, `${kind}:${type}`);
-    assert.ok(item.steps.some((entry) => entry.value.includes(detail)), `${kind}:${type}`);
+    const expected = detail.replace(/(\d)\.(\d)/g, '$1,$2');
+    assert.ok(item.steps.some((entry) => entry.value.includes(expected)), `${kind}:${type}`);
+    assert.ok(!item.steps.some((entry) => /\d\.\d/.test(entry.value)), `${kind}:${type} usa ponto decimal`);
     assert.equal(item.finalResult, 'resultado da API');
     assert.ok(!item.steps.some((entry) => entry.value.includes('MathAPI aplicou')), `${kind}:${type}`);
   });
@@ -99,8 +101,8 @@ test('explica a posição no MRUV com o fator 1/2 correto', () => {
 test('explica variação aplicando percentual ao valor de referência', () => {
   const item = buildCalculationExplanation({ kind: 'financeiro', type: 'variacao', data: { p: 30, v: 10 }, result: 'Variação = 3' });
   assert.equal(item.formula, 'Variação = (p / 100) × v');
-  assert.equal(item.steps[0].value, '30 / 100 = 0.3');
-  assert.equal(item.steps[1].value, '0.3 × 10 = 3');
+  assert.equal(item.steps[0].value, '30 / 100 = 0,3');
+  assert.equal(item.steps[1].value, '0,3 × 10 = 3');
 });
 
 test('explica cada elemento da multiplicação de matrizes', () => {
