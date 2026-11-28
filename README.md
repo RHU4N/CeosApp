@@ -1,73 +1,174 @@
-# CeosApp
+# CEOS Mobile — Calculadora Universal (Android)
 
-Aplicação mobile do CEOS, construída com React Native e Expo. O projeto `Ceos` continua sendo o front-end web de referência; esta pasta contém exclusivamente a adaptação mobile, com navegação e interação próprias para Android e iOS.
+Aplicativo Android do **CEOS — Calculadora Universal**, projeto integrador da Fatec Cotia, construído com React
+Native e Expo. Oferece as mesmas 12 calculadoras da versão web, a conta de usuário (histórico, favoritos e
+funções personalizadas) e o painel IoT, consumindo as APIs publicadas na Azure.
+
+**Download do APK (versão validada 1.0.1):**
+https://github.com/RHU4N/CeosApp/releases/download/v1.0.1/CEOS-Android.apk
+([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1))
+
+## Papel no ecossistema CEOS
+
+| Repositório | Função |
+|---|---|
+| [Ceos](https://github.com/RHU4N/Ceos) | Interface web (React), hospedada na Vercel |
+| **CeosApp (este)** | Aplicativo Android |
+| [LoginAPICeos](https://github.com/RHU4N/LoginAPICeos) | Autenticação, histórico, favoritos, funções personalizadas e IoT |
+| [MathAPI](https://github.com/RHU4N/MathAPI) | Cálculos |
+| [ceos-mensageria](https://github.com/RHU4N/ceos-mensageria) | Ingestão IoT (ESP32/Wokwi, Azure Functions e Queue Storage) |
+
+## Funcionalidades
+
+- **12 calculadoras**, com o mesmo catálogo da Web (paridade verificada por teste):
+  - Matemática: Função, Matrizes, Análise Combinatória, Estatística e Matemática Financeira.
+  - Física: Cinemática, Dinâmica, Energia e Ponto de Orvalho.
+  - Química: Soluções, Estequiometria e Termoquímica.
+- **Explicações em pt-BR** (fórmula, substituição e resolução) e leitura em voz alta (TTS). As mensagens de
+  erro vêm da API (por exemplo, "O intervalo de tempo deve ser diferente de zero.").
+- **Conta de usuário**: cadastro, login, logout e perfil.
+- **Histórico**, **favoritos** e **funções personalizadas**: criar, editar, executar e excluir.
+- **Meu IoT**:
+  - associação de dispositivo pelo código `XXXX-XXXX` exibido no ESP32;
+  - lista de dispositivos e painel com as medições;
+  - pedido de leitura, notificações, desconectar e remover;
+  - ponto de orvalho calculado a partir de uma medição IoT.
+- **Sessão segura**:
+  - o login envia `X-CEOS-Client: mobile` e recebe o par JWT (access e refresh);
+  - os tokens ficam no `expo-secure-store` (Keystore do Android); só o perfil, que não é segredo, vai para o
+    AsyncStorage;
+  - a sessão é restaurada ao abrir o app e o access token é renovado com o refresh token.
 
 ## Tecnologias
 
 - React Native 0.86 e Expo SDK 57
-- Expo Router para rotas por arquivos e tabs
-- `react-native-safe-area-context` para notch, barra de status e área inferior
-- `expo-secure-store` para access e refresh JWT
-- AsyncStorage para a cópia não sensível do perfil
+- Expo Router (rotas por arquivo, com abas)
+- `expo-secure-store` e AsyncStorage
+- ESLint (`eslint-config-expo`) e testes com `node:test`
+- Build Android com Gradle (via `expo prebuild`) e JDK 17
+
+## Estrutura de pastas
+
+```text
+src/
+  app/                rotas do Expo Router
+    (app)/            abas e telas autenticadas: início, calculadoras, histórico, favoritos,
+                      funções personalizadas, IoT e perfil
+    calculator/       telas das calculadoras ([kind], matrizes, estequiometria, termoquímica, ponto de orvalho)
+    login.js, register.js, forgot-password.js, faq.js
+  components/         componentes reutilizáveis (inclui iot/IoTPairDevice e iot/IoTDeviceSetup)
+  config/             URLs públicas das APIs por ambiente
+  constants/          catálogo de calculadoras e tema visual
+  contexts/           sessão e notificações IoT
+  domain/, hooks/     regras compartilhadas e hooks (ex.: TTS)
+  services/           clientes HTTP (MathAPI e LoginAPICeos), autenticação, armazenamento e IoT
+tests/                testes node:test (paridade com a Web, sessão, IoT, explicações, acessibilidade)
+scripts/              start-isolated.cjs (desenvolvimento sem tocar a produção)
+```
+
+## Pré-requisitos
+
+- Node.js 22 ou superior e npm.
+- Para Android local: Android Studio com um emulador (AVD) ou aparelho com depuração USB.
+- Para gerar o APK localmente: **JDK 17** (o JDK 25 não é suportado pelo Expo SDK 57) e um caminho de projeto
+  **sem acentos nem espaços** (o NDK/CMake falha com caracteres especiais).
 
 ## Instalação e execução
 
 ```bash
+git clone https://github.com/RHU4N/CeosApp.git
 cd CeosApp
 npm ci --legacy-peer-deps
-Copy-Item .env.example .env
-npx.cmd expo start --clear --lan --port 8082
+cp .env.example .env          # no PowerShell: Copy-Item .env.example .env
+npx expo start --port 8082    # pressione "a" para abrir no emulador Android
 ```
 
-O exemplo usa as APIs Azure públicas, que funcionam tanto no emulador quanto no aparelho físico. Para desenvolver com backends locais, configure `.env.local`: no Android Emulator, use `http://10.0.2.2:8081` e `http://10.0.2.2:8080`; em aparelho físico, use um endereço LAN acessível, por exemplo `http://192.168.x.x:8081`. Não use `localhost` para um dispositivo físico. O Expo usa a porta `8082` neste projeto porque a `8081` pode pertencer à LoginAPICeos local.
+A porta 8082 é usada porque a 8081 costuma estar ocupada pela LoginAPICeos local.
 
-No terminal do Expo: pressione `a` para Android, `i` para iOS (macOS/Xcode) ou leia o QR Code pelo Expo Go. Os backends locais só precisam ser executados se você tiver escolhido URLs locais.
+| Variável | Uso |
+|---|---|
+| `EXPO_PUBLIC_LOGIN_API_URL` | URL da LoginAPICeos |
+| `EXPO_PUBLIC_MATH_API_URL` | URL da MathAPI |
 
-## Organização
+As variáveis `EXPO_PUBLIC_*` entram no bundle: use apenas URLs, nunca credenciais.
 
-```text
-src/
-  app/                 rotas Expo Router; tabs e telas de autenticação
-  components/          controles reutilizáveis e estados de feedback
-  config/              URLs públicas de ambiente
-  constants/           tema visual CEOS
-  contexts/            sessão e usuário autenticado
-  services/            clientes HTTP, autenticação, cálculos e dados pessoais
-```
-
-As tabs oferecem Início, Calculadoras, Histórico e Perfil. Favoritos, funções personalizadas e detalhes de calculadoras são telas empilhadas para não sobrecarregar a navegação inferior.
-
-## APIs e autenticação
-
-- **MathAPI:** usa contratos existentes, incluindo `POST /funcao/:tipo`, `POST /analise/:tipo` e `POST /financeiro/...`.
-- **LoginAPICeos:** usa `/auth`, `/users`, `/historicos`, `/favorites` e `/custom-functions`. O login mobile envia o cabeçalho `X-CEOS-Client: mobile`; a API retorna o par JWT somente neste fluxo, enquanto o front web preserva o fluxo por cookie HttpOnly.
-- O access token e refresh token ficam no SecureStore. O perfil, que não é segredo, é mantido no AsyncStorage. O `AuthContext` restaura a sessão antes de liberar rotas privadas e renova o access token com o refresh token quando necessário.
-
-As variáveis `EXPO_PUBLIC_LOGIN_API_URL` e `EXPO_PUBLIC_MATH_API_URL` são URLs, portanto podem ser expostas no bundle. Não inclua segredos, credenciais nem JWT em variáveis `EXPO_PUBLIC_`.
-
-Produção usa Login `https://loginapi-ceos.azurewebsites.net` e Math `https://mathapi-ceos.azurewebsites.net`, definidos em `.env.production` e como fallback nativo de release. O Mobile acessa Login diretamente com Bearer; `/api/login` é um proxy exclusivo do Web Vercel. Variáveis explícitas do ambiente/EAS ou `.env.local` podem substituir esses valores: confira o ambiente usado ao gerar cada versão. As URLs são incorporadas ao bundle; aplicativos já instalados precisam receber uma nova versão ou uma atualização compatível do bundle para mudar de destino. Referência: [variáveis no Expo](https://docs.expo.dev/guides/environment-variables/).
-
-## Ambientes e APK de teste
-
-| Ambiente | Como | APIs |
+| Ambiente | Comando | APIs |
 |---|---|---|
-| Desenvolvimento isolado | `npm run start:isolated` | locais (`localhost`; no emulador vira `10.0.2.2`) — não grava dados reais |
-| Desenvolvimento padrão | `npx expo start` com `.env` copiado de `.env.example` | **produção** (grava dados reais; o app avisa no console) |
-| Preview (APK interno) | perfil `preview` de `eas.json` | produção, definido explicitamente no perfil |
-| Release | `.env.production` | produção |
+| Desenvolvimento isolado | `npm run start:isolated` | locais (`localhost`; no emulador vira `10.0.2.2`). Não grava dados reais |
+| Desenvolvimento padrão | `npx expo start` com `.env` copiado do exemplo | **produção** (grava dados reais) |
+| Release (APK) | `.env.production` | produção: `https://loginapi-ceos.azurewebsites.net` e `https://mathapi-ceos.azurewebsites.net` |
 
-`eas.json` define apenas o perfil `preview` (distribuição interna, APK). Não há perfil de loja, `channel` nem EAS Update. Identificador Android: `com.rhu4n.ceosapp` (`app.json`). APK pela nuvem: `eas build --platform android --profile preview` (exige `eas login`). APK local (usado na entrega): `npx expo prebuild -p android --clean` e `android/gradlew assembleRelease` com `JAVA_HOME` apontando para um JDK 17, a partir de um caminho sem acentos/espaços (o NDK/CMake falha com caracteres especiais). O Expo SDK 57 documenta JDK 17 para builds locais Android; JDK 25 não é suportado.
+Em aparelho físico com APIs locais, use o IP da rede local (por exemplo, `http://192.168.x.x:8081`), não
+`localhost`.
 
-## Estado atual e próximas evoluções
-
-A base cobre login, cadastro, perfil, funções/combinações/financeiro, histórico, favoritos e listagem de funções personalizadas. Física, química, criação/edição de funções personalizadas e recuperação de senha permanecem preparadas para stories específicas; seus contratos não foram inventados no mobile.
-
-## Verificação
+## Testes e verificação
 
 ```bash
-npx.cmd expo-doctor
-npx.cmd expo lint
-npx.cmd expo start --clear
+npm run lint
+npm test             # node --test tests/**/*.test.cjs
+npx expo-doctor
 ```
 
-O projeto não usa HTML, CSS web, `localStorage` ou `sessionStorage`.
+Resultados em 28/11/2026: lint sem erros, 35 testes aprovados e `expo-doctor` 21/21. O workflow
+`IoT mobile` (GitHub Actions) executa esses passos, além de uma checagem de tipos dos módulos IoT e de
+`expo export --platform web`, em cada push e pull request.
+
+## Geração do APK
+
+Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.1, `versionCode` 2, em `app.json`).
+
+**Build local** (o método usado na release publicada):
+
+```bash
+npx expo prebuild -p android --clean
+cd android
+./gradlew assembleRelease    # Windows: gradlew.bat assembleRelease, com JAVA_HOME apontando para um JDK 17
+# saída: android/app/build/outputs/apk/release/app-release.apk
+```
+
+**Build na nuvem (EAS)**: `eas build --platform android --profile preview`. Exige `eas login`; o perfil `preview`
+de `eas.json` gera APK de distribuição interna.
+
+Sobre a assinatura da release publicada:
+
+- o APK 1.0.1 foi assinado com a chave de depuração local, para distribuição interna e acadêmica;
+- não há keystore versionada no repositório;
+- uma publicação em loja exigiria uma chave de upload própria.
+
+## Validação da versão publicada
+
+Em 28/11/2026, o APK baixado da release (SHA-256
+`4f76c19ddd2ac818c32436c364b9430423c2ad26ab2644deadeaa765062183e4`) foi testado num emulador Android 17:
+
+- instalou e abriu sem falhas;
+- calculou pela MathAPI de produção;
+- exibiu as mensagens de erro da API;
+- contém apenas as URLs HTTPS de produção.
+
+Os fluxos com conta real dentro do APK não foram exercitados nessa data, porque a política do projeto proíbe
+criar usuários em produção para teste. Esses fluxos são cobertos pelos testes de integração e de paridade da
+LoginAPICeos.
+
+## Limitações conhecidas
+
+- Apenas Android foi validado. O projeto Expo pode ser executado em iOS, mas não houve build nem teste em iOS.
+- A recuperação de senha por e-mail não está disponível, porque a API não tem essa rota.
+- Aplicativos já instalados só mudam de API com uma nova versão: as URLs são incorporadas ao bundle.
+- `npm audit` aponta vulnerabilidades moderadas em `minimatch`, usado por ferramentas de build do Expo. Não fazem
+  parte do APK, e a correção sugerida rebaixaria o Expo.
+
+## Equipe
+
+Projeto Integrador VI — Fatec Cotia:
+
+- Leonardo Torres
+- Maurício Maia
+- Rhuan Silva
+- Vitor Bastos
+
+Contato: ceoscalculadora.suporte@gmail.com
+
+## Licença
+
+O arquivo [LICENSE](LICENSE) é a licença MIT herdada do template do Expo (copyright 650 Industries). A equipe
+ainda não definiu uma licença própria para o código do CEOS.
