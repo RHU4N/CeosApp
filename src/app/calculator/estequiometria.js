@@ -29,6 +29,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTTS } from '../../hooks/useTTS';
 import { mathService } from '../../services/mathService';
 import { userDataService } from '../../services/userDataService';
+import { formatResult } from '../../domain/formatResult';
 
 const OPERATIONS = [
   { value: 'balanceamento', label: 'Balanceamento' },
@@ -340,13 +341,13 @@ export default function EstequiometriaScreen() {
         try {
           const summaryValues = Object.entries(payload)
             .map(([key, value]) =>
-              `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`,
+              `${key}=${formatResult(value)}`,
             )
             .join(', ');
           await userDataService.saveHistory({
             tipo: `Quimica:Estequiometria:${type}`,
             valores: summaryValues,
-            resultado: String(response?.resultado ?? JSON.stringify(response)),
+            resultado: formatResult(response?.resultado ?? response),
           });
         } catch (historyError) {
           setError(

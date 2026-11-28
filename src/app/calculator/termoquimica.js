@@ -29,6 +29,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTTS } from '../../hooks/useTTS';
 import { mathService } from '../../services/mathService';
 import { userDataService } from '../../services/userDataService';
+import { formatResult } from '../../domain/formatResult';
 
 const OPERATIONS = [
   { value: 'calor-sensivel', label: 'Calor sensível (Q)' },
@@ -347,13 +348,13 @@ export default function TermoquimicaScreen() {
         try {
           const summaryValues = Object.entries(payload)
             .map(([key, value]) =>
-              `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`,
+              `${key}=${formatResult(value)}`,
             )
             .join(', ');
           await userDataService.saveHistory({
             tipo: `Quimica:Termoquimica:${type}`,
             valores: summaryValues,
-            resultado: String(response?.resultado ?? JSON.stringify(response)),
+            resultado: formatResult(response?.resultado ?? response),
           });
         } catch (historyError) {
           setError(

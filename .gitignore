@@ -42,3 +42,12 @@ yarn-error.*
 /android
 
 .env
+
+# Android build outputs and signing material (never commit)
+*.apk
+*.aab
+*.keystore
+credentials.json
+coverage/
+.env.local
+.env.*.local

@@ -1,13 +1,17 @@
+import { formatResult } from '../formatResult';
 const number = (value) => Number(value);
 const fixed = (value) => (Number.isFinite(value) ? Number(value.toFixed(8)).toString() : String(value));
 const values = (data) => (data.numeros || []).map(number);
-const finalValue = (result) => (typeof result === 'string' ? result : JSON.stringify(result));
+const finalValue = (result) => formatResult(result);
 const step = (label, value) => ({ label, value: String(value) });
+// Decimais no padrão brasileiro (2,5) em toda a explicação, igual ao cartão de resultado.
+const decimalComma = (text) => String(text).replace(/(\d)\.(\d)/g, '$1,$2');
+const matrixText = (matrix) => `[ ${matrix.map((row) => row.map(formatResult).join('  ')).join(' | ')} ]`;
 const explanation = (operation, formula, substitution, steps, result, { units, note } = {}) => ({
   operation,
   formula,
-  substitution,
-  steps,
+  substitution: decimalComma(substitution),
+  steps: steps.map((item) => ({ ...item, value: decimalComma(item.value) })),
   finalResult: finalValue(result),
   units,
   note,
@@ -141,5 +145,5 @@ export function buildMatrixExplanation({ operation, a, b, result }) {
       steps.push(step(`C${rowIndex + 1}${columnIndex + 1}`, `${products.join(' + ')} = ${value}`));
     }
   }));
-  return explanation(`Matrizes: ${operation}`, formula, `A = ${JSON.stringify(a)}; B = ${JSON.stringify(b)}`, steps, result, { note: 'Os índices começam em 1 na explicação.' });
+  return explanation(`Matrizes: ${operation}`, formula, `A = ${matrixText(a)}; B = ${matrixText(b)}`, steps, result, { note: 'Os índices começam em 1 na explicação.' });
 }

@@ -56,7 +56,7 @@ Produção usa Login `https://loginapi-ceos.azurewebsites.net` e Math `https://m
 | Preview (APK interno) | perfil `preview` de `eas.json` | produção, definido explicitamente no perfil |
 | Release | `.env.production` | produção |
 
-`eas.json` define apenas o perfil `preview` (distribuição interna, APK). Não há perfil de loja, `channel` nem EAS Update. O `android.package` ainda **não está definido** em `app.json`: defina o identificador definitivo antes de gerar o APK (`eas build --platform android --profile preview`, exige `eas login`; builds na nuvem podem ter fila/limites do plano gratuito). O Expo SDK 57 documenta JDK 17 para builds locais Android; JDK 25 não é suportado.
+`eas.json` define apenas o perfil `preview` (distribuição interna, APK). Não há perfil de loja, `channel` nem EAS Update. Identificador Android: `com.rhu4n.ceosapp` (`app.json`). APK pela nuvem: `eas build --platform android --profile preview` (exige `eas login`). APK local (usado na entrega): `npx expo prebuild -p android --clean` e `android/gradlew assembleRelease` com `JAVA_HOME` apontando para um JDK 17, a partir de um caminho sem acentos/espaços (o NDK/CMake falha com caracteres especiais). O Expo SDK 57 documenta JDK 17 para builds locais Android; JDK 25 não é suportado.
 
 ## Estado atual e próximas evoluções
 
