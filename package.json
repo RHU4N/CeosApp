@@ -39,6 +39,7 @@
   "overrides": {
     "query-string": {
       "decode-uri-component": "$decode-uri-component"
-    }
+    },
+    "minimatch@^10": "^11.0.1"
   }
 }
