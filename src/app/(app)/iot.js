@@ -12,10 +12,11 @@ import { Screen } from "../../components/Screen";
 import { useAuth } from "../../contexts/AuthContext";
 import { useIoTNotifications } from "../../contexts/IoTNotificationContext";
 import { iotService } from "../../services/iotService";
-import { number, deviceStatus, sensorType, measurementOrigin, requestError, connectionStatus } from '../../components/iot/presentation';
+import { number, deviceStatus, measurementOrigin, requestError, connectionStatus, reconnectHint, sensorLabel } from '../../components/iot/presentation';
 import { IoTPairDevice } from "../../components/iot/IoTPairDevice";
 import {
   Button,
+  Choice,
   Field,
   IoTIndicators,
   MeasurementCard,
@@ -26,10 +27,8 @@ import {
   styles,
   unit,
 } from "../../components/iot/IoTComponents";
-import {
-  IoTDeviceSetup,
-  Provisioning,
-} from "../../components/iot/IoTDeviceSetup";
+// Períodos do histórico em horas (0 = tudo).
+const HISTORY_PERIODS = [[24, "Últimas 24 h"], [168, "7 dias"], [720, "30 dias"], [0, "Tudo"]];
 // This key deduplicates requests; it is not an authentication credential.
 const newKey = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -42,7 +41,6 @@ export default function IoTScreen() {
   const params = useLocalSearchParams();
   const notifications = useIoTNotifications();
   const [tab, setTab] = useState("dashboard");
-  const [showManual, setShowManual] = useState(false);
   const [devices, setDevices] = useState([]);
   const [deviceId, setDeviceId] = useState("");
   const [latest, setLatest] = useState([]);
@@ -56,6 +54,7 @@ export default function IoTScreen() {
     sensorTipo: "",
     startDate: "",
     endDate: "",
+    period: 0,
     order: "desc",
     page: 1,
   });
@@ -64,7 +63,7 @@ export default function IoTScreen() {
     total: 0,
     totalPages: 0,
   });
-  const [provision, setProvision] = useState(null);
+  const [loaded, setLoaded] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -80,9 +79,13 @@ export default function IoTScreen() {
   const key = useRef(null);
   const device = devices.find((d) => d.deviceId === deviceId);
   const loadDevices = useCallback(async () => {
-    const list = await iotService.get("/iot/devices");
-    setDevices(list);
-    setDeviceId((old) => old || list[0]?.deviceId || "");
+    try {
+      const list = await iotService.get("/iot/devices");
+      setDevices(list);
+      setDeviceId((old) => old || list[0]?.deviceId || "");
+    } finally {
+      setLoaded(true);
+    }
   }, []);
   useEffect(() => {
     if (user)
@@ -99,7 +102,8 @@ export default function IoTScreen() {
     setNotes(notes.items);
     setNotificationPages(notes.pagination.totalPages);
     if (!deviceId) return;
-    const q = { deviceId, limit: 25, ...filters };
+    const { period: _period, ...apiFilters } = filters; // period é só da interface
+    const q = { deviceId, limit: 25, ...apiFilters };
     const [history, values, recent, rr] = await Promise.all([
       iotService.measurements(q),
       iotService.get(`/iot/devices/${deviceId}/dashboard`),
@@ -201,7 +205,6 @@ export default function IoTScreen() {
   }
   function action(name, id = deviceId) {
     const questions = {
-      rotate: "Invalidar a credencial atual e gerar pareamento?",
       revoke: "Desconectar este dispositivo? Ele deixa de enviar medições até ser associado de novo. O histórico é preservado.",
       unlink: "Remover este dispositivo da sua conta? As medições anteriores continuam no histórico.",
     };
@@ -215,10 +218,7 @@ export default function IoTScreen() {
           style: "destructive",
           onPress: async () => {
             try {
-              const r = await iotService.post(
-                `/iot/devices/${id}/${name}`,
-              );
-              if (r.provisioningToken) setProvision(r);
+              await iotService.post(`/iot/devices/${id}/${name}`);
               if (name === "revoke") setMessage("Dispositivo desconectado. Para reconectar, ligue-o e digite o novo código em Adicionar.");
               if (name === "unlink") setMessage("Dispositivo removido. O histórico foi preservado.");
               await manualRefresh();
@@ -268,46 +268,33 @@ export default function IoTScreen() {
           </Text>
         )}
         {!!message && <Text accessibilityLiveRegion="polite">{message}</Text>}
-        {provision && (
-          <Provisioning value={provision} onClose={() => setProvision(null)} />
-        )}
         {tab === "add" && (
-          <>
-            <IoTPairDevice
-              onPaired={(value) => {
-                setDeviceId(value.device.deviceId);
-                setMessage(
-                  value.reconnected
-                    ? "Dispositivo reconectado. O histórico foi mantido; a conexão é concluída em alguns segundos."
-                    : "Dispositivo associado. Ele concluirá a conexão em alguns segundos.",
-                );
-                setTab("devices");
-                loadDevices().catch((e) => setError(e.message));
-              }}
-            />
-            <Button onPress={() => setShowManual(!showManual)}>
-              {showManual ? "Ocultar configuração manual" : "Configuração manual (desenvolvimento)"}
-            </Button>
-            {showManual && (
-              <IoTDeviceSetup
-                onSaved={(value) => {
-                  setProvision(value);
-                  setDeviceId(value.device.deviceId);
-                  setTab("devices");
-                  loadDevices();
-                }}
-              />
-            )}
-          </>
+          <IoTPairDevice
+            onPaired={(value) => {
+              setDeviceId(value.device.deviceId);
+              setMessage(
+                value.reconnected
+                  ? "Dispositivo reconectado. O histórico foi mantido; as novas medições aparecem aqui em alguns segundos."
+                  : "Dispositivo associado. As medições aparecem aqui em alguns segundos.",
+              );
+              setTab("dashboard");
+              loadDevices().catch((e) => setError(e.message));
+            }}
+          />
+        )}
+        {loaded && !devices.length && !["add", "notifications"].includes(tab) && (
+          <Panel>
+            <Text style={styles.title} accessibilityRole="header">Nenhum dispositivo ainda</Text>
+            <Text>
+              Conecte uma estação meteorológica para ver temperatura, umidade e pressão aqui. Não tem
+              equipamento? Use o simulador no navegador; leva cerca de 2 minutos.
+            </Text>
+            <Button onPress={() => setTab("add")}>Adicionar meu primeiro dispositivo</Button>
+          </Panel>
         )}
         {tab === "devices" && (
           <>
             <Text style={styles.title}>Meus dispositivos IoT</Text>
-            {!devices.length && (
-              <Text>
-                Nenhum dispositivo associado. Use “Adicionar” e digite o código exibido pelo equipamento.
-              </Text>
-            )}
             {devices.map((d) => (
               <Panel key={d.deviceId}>
                 <Text style={styles.title}>{d.nome}</Text>
@@ -320,13 +307,12 @@ export default function IoTScreen() {
                 <Text>
                   {d.modelo || d.tipoDispositivo || deviceStatus(d.status)} · {d.sensores.length} sensores
                 </Text>
-                <Text selectable>Identificador: {d.deviceId}</Text>
                 <Text>Último contato: {date(d.ultimoContato)}</Text>
                 {"ultimaMedicao" in d && (
                   <Text>Última medição: {d.ultimaMedicao ? date(d.ultimaMedicao) : "Nenhuma ainda"}</Text>
                 )}
-                {d.conexao === "REVOGADO" && (
-                  <Text>Para reconectar, ligue o dispositivo e digite o novo código em Adicionar.</Text>
+                {["REVOGADO", "DESCONECTADO"].includes(d.conexao) && (
+                  <Text>{reconnectHint(d.conexao)}</Text>
                 )}
                 <Button
                   onPress={() => {
@@ -346,7 +332,7 @@ export default function IoTScreen() {
             ))}
           </>
         )}
-        {!["devices", "add", "notifications"].includes(tab) && (
+        {devices.length > 1 && !["devices", "add", "notifications"].includes(tab) && (
           <Panel>
             <Text style={styles.title}>Selecionar dispositivo</Text>
             {devices.map((d) => (
@@ -363,20 +349,20 @@ export default function IoTScreen() {
                 {d.nome}
               </Button>
             ))}
-            {!devices.length && <Text>Nenhum dispositivo cadastrado.</Text>}
           </Panel>
         )}
         {tab === "dashboard" && device && (
           <>
             <Panel>
               <Text style={styles.title}>{device.nome}</Text>
-              <Text>{device.descricao}</Text>
-              <Text>
-                {device.conexao ? connectionStatus(device.conexao) : deviceStatus(device.status)} · Último contato: {date(device.ultimoContato)}
+              {!!device.descricao && <Text>{device.descricao}</Text>}
+              <Text style={{ fontWeight: "700" }}>
+                ● {device.conexao ? connectionStatus(device.conexao) : deviceStatus(device.status)}
               </Text>
-              <Text>
-                O último contato não garante que o dispositivo esteja online.
-              </Text>
+              <Text>Último contato: {date(device.ultimoContato)}</Text>
+              {["REVOGADO", "DESCONECTADO", "AGUARDANDO_PAREAMENTO"].includes(device.conexao) && (
+                <Text>{reconnectHint(device.conexao)}</Text>
+              )}
               <Button
                 onPress={readOnce}
                 disabled={
@@ -402,9 +388,6 @@ export default function IoTScreen() {
                     }}
                   >
                     Editar dispositivo
-                  </Button>
-                  <Button onPress={() => action("rotate")}>
-                    Rotacionar credencial
                   </Button>
                   <Button onPress={() => action("revoke")}>Desconectar</Button>
                   <Button onPress={() => action("unlink")}>Remover</Button>
@@ -460,22 +443,36 @@ export default function IoTScreen() {
           <>
             <Panel>
               <Text style={styles.title}>Filtros do histórico</Text>
-              {[
-                ["sensorId", "Sensor"],
-                ["sensorTipo", "Tipo"],
-                ["startDate", "De (ISO UTC)"],
-                ["endDate", "Até (ISO UTC)"],
-              ].map(([id, label]) => (
-                <Field
-                  key={id}
-                  label={label}
-                  value={filters[id]}
-                  autoCapitalize="none"
-                  onChangeText={(value) =>
-                    setFilters({ ...filters, [id]: value, page: 1 })
-                  }
-                />
-              ))}
+              <Text style={styles.label}>Sensor</Text>
+              <View accessibilityRole="radiogroup" style={styles.row}>
+                {[{ sensorId: "", nome: "Todos" }, ...(device?.sensores || [])].map((s) => (
+                  <Choice
+                    key={s.sensorId || "todos"}
+                    title={s.nome}
+                    selected={filters.sensorId === s.sensorId}
+                    onPress={() => setFilters({ ...filters, sensorId: s.sensorId, sensorTipo: "", page: 1 })}
+                  />
+                ))}
+              </View>
+              <Text style={styles.label}>Período</Text>
+              <View accessibilityRole="radiogroup" style={styles.row}>
+                {HISTORY_PERIODS.map(([hours, label]) => (
+                  <Choice
+                    key={label}
+                    title={label}
+                    selected={filters.period === hours}
+                    onPress={() =>
+                      setFilters({
+                        ...filters,
+                        period: hours,
+                        startDate: hours ? new Date(Date.now() - hours * 3600000).toISOString() : "",
+                        endDate: "",
+                        page: 1,
+                      })
+                    }
+                  />
+                ))}
+              </View>
               <Button
                 onPress={() =>
                   setFilters({
@@ -493,9 +490,7 @@ export default function IoTScreen() {
             {!rows.length && <Text>Nenhuma medição neste filtro.</Text>}
             {rows.map((m) => (
               <Panel key={m.id}>
-                <Text selectable>
-                  {m.deviceId} / {m.sensorId} · {sensorType(m.sensorTipo)}
-                </Text>
+                <Text>{sensorLabel(device, m)}</Text>
                 <Text style={styles.value}>
                   {number(m.valor)} {unit(m.unidade)}
                 </Text>
@@ -506,9 +501,6 @@ export default function IoTScreen() {
                     : "Recebimento no servidor"}{" "}
                   · {measurementOrigin(m.metadata?.origin)}
                 </Text>
-                {m.metadata?.requestId && (
-                  <Text selectable>Solicitação: {m.metadata.requestId}</Text>
-                )}
                 {m.metadata?.eventId && (
                   <Button onPress={() => openEvent(m.metadata.eventId)}>
                     Abrir leitura completa
@@ -546,7 +538,6 @@ export default function IoTScreen() {
             {requests.map((r) => (
               <Panel key={r.requestId}>
                 <Text style={styles.title}>{statuses[r.status]}</Text>
-                <Text selectable>{r.requestId}</Text>
                 <Text>
                   {date(r.createdAt)} · Prazo {date(r.expiresAt)}
                 </Text>

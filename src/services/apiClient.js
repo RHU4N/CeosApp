@@ -34,11 +34,13 @@ export function setRefreshHandler(handler) {
 }
 
 export class ApiError extends Error {
-  constructor(message, status, code) {
+  // field: campo do formulário com problema, quando a API informa (error.field).
+  constructor(message, status, code, field) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    if (field) this.field = field;
   }
 }
 
@@ -83,12 +85,16 @@ export async function request(
         "TIMEOUT",
       );
     }
+    // Em desenvolvimento, o detalhe do destino ajuda a diagnosticar; para o usuário, não.
     let target = url;
     try {
       target = new URL(url).host;
     } catch {}
+    const dev = typeof __DEV__ !== "undefined" && __DEV__;
     throw new ApiError(
-      `Não foi possível conectar à API (${target}). Confirme que o servidor está ligado e que o celular está na mesma rede.`,
+      dev
+        ? `Não foi possível conectar à API (${target}). Confirme que o servidor está ligado e que o celular está na mesma rede.`
+        : "Sem conexão com o CEOS. Verifique sua internet e tente novamente.",
       0,
       "NETWORK_ERROR",
     );
@@ -150,6 +156,7 @@ export async function request(
         "Não foi possível concluir a solicitação.",
       response.status,
       payload?.error?.code,
+      payload?.error?.field,
     );
     if (response.status === 401 && notifyUnauthorized && unauthorizedHandler)
       unauthorizedHandler(error);
