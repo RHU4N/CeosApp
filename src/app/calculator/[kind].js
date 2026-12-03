@@ -19,6 +19,7 @@ import { useTTS } from '../../hooks/useTTS';
 import { mathService } from '../../services/mathService';
 import { userDataService } from '../../services/userDataService';
 import { formatResult } from '../../domain/formatResult';
+import { parseCalculatorFields } from '../../domain/calculatorInput';
 
 const f = (key, label, optional = false) => ({ key, label, optional });
 const configurations = {
@@ -44,7 +45,7 @@ export default function CalculatorDetailScreen() {
     setError('');
     setResult(null); setExplanation(null);
   }
-  async function submit() { setError(''); setResult(null); const data = {}; for (const field of fields) { const raw = values[field.key]?.trim() || ''; if (!raw && field.optional) continue; if (!raw) { setError(`Informe ${field.label.toLowerCase()}.`); return; } if (field.key === 'numeros') { const numbers = raw.split(',').map((value) => Number(value.trim())); if (numbers.some(Number.isNaN)) { setError('Informe números válidos separados por vírgula.'); return; } data.numeros = numbers; } else if (Number.isNaN(Number(raw))) { setError(`Informe um valor numérico para ${field.label.toLowerCase()}.`); return; } else data[field.key] = Number(raw); }
+  async function submit() { setError(''); setResult(null); const parsed = parseCalculatorFields(fields, values); if (parsed.error) { setError(parsed.error); return; } const { data } = parsed;
     if (kind === 'financeiro' && ['juros-simples', 'juros-compostos'].includes(type)) data.i /= 100;
     setLoading(true); try { const actions = { funcao: () => mathService.calculateFunction(type, data), analise: () => mathService.calculateAnalysis(type, data), estatistica: () => mathService.calculateStatistics(type, data), financeiro: () => mathService.calculateFinancial(type, data), cinetica: () => mathService.calculateKinematics(type, data), dinamica: () => mathService.calculateDynamics(type, data), energia: () => mathService.calculateEnergy(type, data), solucoes: () => mathService.calculateSolutions(type, data) }; const response = await actions[kind](); const resultExplanation = buildCalculationExplanation({ kind, type, data, result: response }); setExplanation(resultExplanation); setResult(response); speak('Resultado calculado.'); if (user) { try { await userDataService.saveHistory({ tipo: `${config.title}: ${type}`, valores: Object.entries(data).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(',') : value}`).join(', '), resultado: formatResult(response) }); } catch (historyError) { setError(historyError.message || 'O resultado foi calculado, mas não foi possível salvá-lo no histórico.'); speak('O resultado foi calculado, mas não foi salvo no histórico.'); } } } catch (nextError) { setError(nextError.message || 'Não foi possível calcular agora.'); speak('Não foi possível calcular.'); } finally { setLoading(false); }
   }
