@@ -32,7 +32,7 @@ test("native measurement cards and indicators retain real units, sensor identity
     native[name] = ({ children }) => React.createElement("div", null, children);
   const ui = load("src/components/iot/IoTComponents.js", {
     "react-native": native,
-    "../../constants/theme": { colors: {} },
+    "../../constants/theme": { colors: {}, radii: {}, spacing: {} },
   });
   const sensor = {
     nome: "Sensor real",
@@ -55,7 +55,9 @@ test("native measurement cards and indicators retain real units, sensor identity
     React.createElement(ui.MeasurementCard, { sensor, measurement: row }),
   );
   assert.match(html, /25,6 °C/);
-  assert.match(html, /temp/);
+  assert.match(html, /Sensor real/);
+  assert.match(html, /Temperatura/);
+  assert.doesNotMatch(html, /temp/, "o identificador técnico do sensor não é exibido");
   assert.match(html, /Recebido no servidor/);
   const indicators = renderToStaticMarkup(
     React.createElement(ui.IoTIndicators, {
@@ -235,7 +237,8 @@ test("associação por código: tela inicial pede o código, sem tokens, e helpe
   for (const name of ["View", "Text", "TextInput", "Pressable"])
     native[name] = ({ children, accessibilityLabel }) =>
       React.createElement("div", { "aria-label": accessibilityLabel }, children);
-  const deps = { "react-native": native, "../../constants/theme": { colors: {} } };
+  native.Linking = { openURL: () => {} };
+  const deps = { "react-native": native, "../../constants/theme": { colors: {}, radii: {}, spacing: {} } };
   const ui = load("src/components/iot/IoTComponents.js", deps);
   const presentation = load("src/components/iot/presentation.js");
   const { IoTPairDevice } = load("src/components/iot/IoTPairDevice.js", {
@@ -247,7 +250,16 @@ test("associação por código: tela inicial pede o código, sem tokens, e helpe
   const html = renderToStaticMarkup(React.createElement(IoTPairDevice, { onPaired: () => {} }));
   assert.match(html, /Código exibido no dispositivo/);
   assert.match(html, /10 minutos/);
-  assert.doesNotMatch(html, /token/i);
+  assert.match(html, /Usar o simulador/);
+  assert.match(html, /Tenho um dispositivo/);
+  assert.doesNotMatch(html, /token|JWT|JSON|Azure/i);
+  assert.equal(presentation.WOKWI_SIMULATOR_URL, "https://wokwi.com/projects/482083225679215617");
+  assert.match(presentation.reconnectHint("DESCONECTADO"), /será reconhecido/);
+  assert.equal(
+    presentation.sensorLabel({ sensores: [{ sensorId: "t", nome: "Temperatura DHT22", tipo: "temperatura" }] }, { sensorId: "t" }),
+    "Temperatura DHT22 · Temperatura",
+  );
+  assert.equal(presentation.sensorLabel(null, { sensorId: "x", sensorTipo: "umidade" }), "Umidade");
   assert.equal(presentation.formatPairingCode("k7p4qx9m"), "K7P4-QX9M");
   assert.equal(presentation.formatPairingCode("O0I1L"), "");
   assert.equal(presentation.isPairingCodeComplete("K7P4-QX9"), false);
@@ -257,5 +269,27 @@ test("associação por código: tela inicial pede o código, sem tokens, e helpe
   if (fs.existsSync(web)) {
     const normalize = (f) => fs.readFileSync(f, "utf8").replace(/\r/g, "");
     assert.equal(normalize(path.join(__dirname, "..", "src/components/iot/presentation.js")), normalize(web));
+  }
+});
+
+test("associação: equipamento reconhecido já vem com a reconexão escolhida", () => {
+  const presentation = load("src/components/iot/presentation.js");
+  const recognized = presentation.pairingSelection({
+    nomeSugerido: "Estacao meteorologica Wokwi",
+    recognizedDeviceId: "ceos-sala",
+    reconnectable: [
+      { deviceId: "ceos-sala", nome: "Estação da sala", recognized: true },
+      { deviceId: "ceos-outra", nome: "Outra", recognized: false },
+    ],
+  });
+  assert.equal(recognized.target, "ceos-sala");
+  assert.equal(recognized.nome, "Estação da sala");
+  assert.equal(recognized.recognized.deviceId, "ceos-sala");
+  // API sem o campo (versão antiga) ou aparelho não reconhecido: novo dispositivo.
+  for (const preview of [
+    { nomeSugerido: "Estação", reconnectable: [{ deviceId: "ceos-old", nome: "Antiga" }] },
+    { nomeSugerido: "Estação", recognizedDeviceId: null, reconnectable: [] },
+  ]) {
+    assert.deepEqual(presentation.pairingSelection(preview), { recognized: null, target: "", nome: "Estação" });
   }
 });

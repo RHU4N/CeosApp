@@ -26,11 +26,15 @@ https://github.com/RHU4N/CeosApp/releases/download/v1.0.1/CEOS-Android.apk
   - Química: Soluções, Estequiometria e Termoquímica.
 - **Explicações em pt-BR** (fórmula, substituição e resolução) e leitura em voz alta (TTS). As mensagens de
   erro vêm da API (por exemplo, "O intervalo de tempo deve ser diferente de zero.").
-- **Conta de usuário**: cadastro, login, logout e perfil.
+- **Conta de usuário**: cadastro, login, logout e perfil. O cadastro segue as mesmas regras da API e da Web
+  (`src/domain/accountRules.js`): senha de 8 a 64 caracteres, sem exigir maiúscula ou símbolo; telefone
+  opcional; erro mostrado no campo; botão mostrar/ocultar senha e preenchimento automático do Android.
 - **Histórico**, **favoritos** e **funções personalizadas**: criar, editar, executar e excluir.
-- **Meu IoT**:
-  - associação de dispositivo pelo código `XXXX-XXXX` exibido no ESP32;
-  - lista de dispositivos e painel com as medições;
+- **Meu IoT** (mesmo fluxo e mesmos textos da Web, `src/components/iot/presentation.js` idêntico):
+  - "Adicionar dispositivo" em uma tela: usar o simulador (abre o projeto Wokwi pronto) ou um ESP32, digitar
+    o código `XXXX-XXXX` e confirmar; um equipamento que reiniciou é reconhecido e reconectado com o histórico;
+  - lista de dispositivos e painel com as medições, com orientação quando não há dispositivos;
+  - histórico filtrado por sensor e período (24 h, 7 dias, 30 dias), sem identificadores técnicos;
   - pedido de leitura, notificações, desconectar e remover;
   - ponto de orvalho calculado a partir de uma medição IoT.
 - **Sessão segura**:
@@ -56,7 +60,7 @@ src/
                       funções personalizadas, IoT e perfil
     calculator/       telas das calculadoras ([kind], matrizes, estequiometria, termoquímica, ponto de orvalho)
     login.js, register.js, forgot-password.js, faq.js
-  components/         componentes reutilizáveis (inclui iot/IoTPairDevice e iot/IoTDeviceSetup)
+  components/         componentes reutilizáveis (FormInput com mostrar/ocultar senha, iot/IoTPairDevice)
   config/             URLs públicas das APIs por ambiente
   constants/          catálogo de calculadoras e tema visual
   contexts/           sessão e notificações IoT

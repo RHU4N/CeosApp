@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors } from "../../constants/theme";
+import { colors, radii, spacing } from "../../constants/theme";
 import { unit, date, number, sensorType } from './presentation';
 export { unit, date, statuses } from './presentation';
 export const pending = [
@@ -17,6 +17,20 @@ export function Button({ children, onPress, disabled }) {
       style={[styles.button, disabled && { opacity: 0.5 }]}
     >
       <Text style={styles.buttonText}>{children}</Text>
+    </Pressable>
+  );
+}
+// Opção de escolha única (papel "radio" para leitores de tela).
+export function Choice({ title, detail, selected, onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={[styles.choice, selected && styles.choiceSelected]}
+    >
+      <Text style={styles.choiceTitle}>{selected ? "◉ " : "○ "}{title}</Text>
+      {!!detail && <Text style={styles.choiceDetail}>{detail}</Text>}
     </Pressable>
   );
 }
@@ -45,9 +59,7 @@ export function MeasurementCard({ sensor, measurement }) {
           ? `${number(measurement.valor)} ${unit(measurement.unidade)}`
           : "Sem medição"}
       </Text>
-      <Text>
-        {sensor.sensorId} · {sensorType(sensor.tipo)}
-      </Text>
+      <Text>{sensorType(sensor.tipo)}</Text>
       {measurement && (
         <>
           <Text>{date(measurement.timestamp)}</Text>
@@ -134,4 +146,16 @@ export const styles = StyleSheet.create({
   sample: { gap: 4 },
   track: { backgroundColor: colors.primarySoft, height: 8, borderRadius: 4 },
   bar: { height: 8, backgroundColor: colors.nav, borderRadius: 4 },
+  choice: {
+    minHeight: 44,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: 4,
+  },
+  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  choiceTitle: { color: colors.text, fontWeight: "700", fontSize: 16 },
+  choiceDetail: { color: colors.muted },
+  message: { color: colors.success, backgroundColor: colors.successSoft, padding: spacing.sm, borderRadius: radii.sm },
 });
