@@ -18,5 +18,5 @@ export function ChoiceChips({ label, value, options, onChange, disabled, color =
 const styles = StyleSheet.create({
   container: { gap: 8 }, label: { color: colors.text, fontSize: 14, fontWeight: '600' }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14 },
-  chipText: { color: colors.text, fontSize: 14, fontWeight: '600' }, selectedText: { color: '#FFFFFF' }, pressed: { opacity: 0.8 },
+  chipText: { color: colors.text, fontSize: 14, fontWeight: '600' }, selectedText: { color: colors.white }, pressed: { opacity: 0.8 },
 });

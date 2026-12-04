@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   container: { gap: 8 }, label: { color: colors.text, fontSize: 14, fontWeight: '600' },
   trigger: { minHeight: 48, borderWidth: 1, borderRadius: radii.md, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface },
   triggerText: { fontSize: 15, fontWeight: '700' }, chevron: { fontSize: 22, fontWeight: '700' }, disabled: { opacity: 0.55 },
-  backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(16,24,40,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.overlay },
   menu: { maxHeight: '80%', borderRadius: radii.lg, backgroundColor: colors.surface, padding: 16 },
   menuTitle: { color: colors.text, fontSize: 17, fontWeight: '800', marginBottom: 4 },
   optionList: { gap: 4, paddingBottom: 2 },

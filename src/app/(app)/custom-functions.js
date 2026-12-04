@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
     color: colors.chemistry,
     fontSize: 16,
     fontWeight: '800',
-    backgroundColor: '#FAF7FD',
+    backgroundColor: colors.surfaceTint,
     padding: 10,
     borderRadius: 8,
   },
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
   formulaText: {
     color: colors.text,
     fontWeight: '700',
-    backgroundColor: '#F5F7FA',
+    backgroundColor: colors.surfaceMuted,
     padding: 8,
     borderRadius: 8,
   },

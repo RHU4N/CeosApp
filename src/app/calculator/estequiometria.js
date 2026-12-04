@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    backgroundColor: '#FAF7FD',
+    backgroundColor: colors.surfaceTint,
   },
   quickChipText: { fontSize: 12, fontWeight: '700' },
   rowBetween: {
@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#FAF7FD',
+    backgroundColor: colors.surfaceTint,
   },
   inlineActionText: { fontSize: 12, fontWeight: '800' },
   dynamicCard: {
@@ -895,7 +895,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     gap: 10,
-    backgroundColor: '#FCFBFE',
+    backgroundColor: colors.surfaceTintLight,
   },
   dynamicTitle: { color: colors.text, fontWeight: '800', fontSize: 13 },
   removeLink: { color: colors.danger, fontWeight: '700', fontSize: 13 },
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: 'hidden',
   },
-  limitanteTag: { backgroundColor: '#FEF3F2', color: colors.danger },
-  excessoTag: { backgroundColor: '#ECFDF3', color: colors.success },
+  limitanteTag: { backgroundColor: colors.dangerSoft, color: colors.danger },
+  excessoTag: { backgroundColor: colors.successSoft, color: colors.success },
   detailText: { color: colors.muted, fontSize: 13 },
 });
