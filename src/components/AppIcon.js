@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
 const symbols = {
@@ -18,5 +18,10 @@ export function AppIcon({ name, color, size = 24 }) {
     ? <Text style={{ color, fontSize: size * 0.7, fontWeight: '800' }}>{fallbackLabels[name]}</Text>
     : null;
 
-  return <SymbolView name={symbols[name] || symbols.home} tintColor={color} size={size} fallback={fallback} />;
+  // Ícone decorativo: no Android o símbolo é um glifo de fonte num Text, que o TalkBack juntava ao rótulo (", Início").
+  return (
+    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <SymbolView name={symbols[name] || symbols.home} tintColor={color} size={size} fallback={fallback} />
+    </View>
+  );
 }

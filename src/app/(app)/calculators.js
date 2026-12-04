@@ -143,6 +143,8 @@ export default function CalculatorsScreen() {
                 key={item.key}
                 disabled={item.disabled}
                 accessibilityRole="button"
+                accessibilityLabel={`${item.title}. ${item.detail}${item.disabled ? '. Em breve' : ''}`}
+                accessibilityHint={item.disabled ? undefined : 'Abre a ferramenta'}
                 onPress={() =>
                   router.push(item.route || `/calculator/${item.key}`)
                 }
