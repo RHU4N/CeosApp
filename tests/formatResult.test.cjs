@@ -31,3 +31,12 @@ test("o arquivo é idêntico ao da Web quando o repositório Ceos está ao lado"
   const norm = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
   assert.equal(norm(filename), norm(web));
 });
+
+test("o cartão de resultado da MathAPI (ponto de orvalho, estequiometria, termoquímica) formata o valor principal", () => {
+  // Achado da homologação de 04/12: o título mostrava "16.65 °C" e o detalhe "16,65 °C".
+  const card = fs.readFileSync(path.join(__dirname, "..", "src/components/MathApiResultCard.js"), "utf8");
+  assert.match(card, /import \{ formatResult \} from '\.\.\/domain\/formatResult'/);
+  assert.match(card, /formatResult\(result\.resultado\)/);
+  assert.match(card, /formatResult\(value\)/);
+  assert.doesNotMatch(card, /String\(result\.resultado/);
+});
