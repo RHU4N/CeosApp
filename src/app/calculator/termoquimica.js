@@ -384,6 +384,7 @@ export default function TermoquimicaScreen() {
               {rows.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={`Remover ${title.slice(0, -1).toLowerCase()} ${index + 1}`}
                   onPress={() => {
                     setter((prev) => prev.filter((item) => item.id !== row.id));
                     resetOutputs();

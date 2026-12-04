@@ -95,6 +95,9 @@ export default function CalculatorsScreen() {
           contentContainerStyle={styles.filters}
         >
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filtrar: todas as áreas"
+            accessibilityState={{ selected: !selected }}
             onPress={() => router.setParams({ area: '' })}
             style={[styles.filter, !selected && styles.filterActive]}
           >
@@ -107,6 +110,9 @@ export default function CalculatorsScreen() {
           {areas.map((area) => (
             <Pressable
               key={area.key}
+              accessibilityRole="button"
+              accessibilityLabel={`Filtrar: ${area.title}`}
+              accessibilityState={{ selected: selected?.key === area.key }}
               onPress={() => router.setParams({ area: area.key })}
               style={[
                 styles.filter,

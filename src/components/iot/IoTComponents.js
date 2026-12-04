@@ -25,6 +25,7 @@ export function Choice({ title, detail, selected, onPress }) {
   return (
     <Pressable
       accessibilityRole="radio"
+      accessibilityLabel={detail ? `${title}. ${detail}` : title}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceSelected]}
