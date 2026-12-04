@@ -51,7 +51,7 @@ const MANUAL_GUIDE = {
   formula: 'γ = ln(UR/100) + (a·T)/(b+T); Td = (b·γ)/(a−γ)   (a=17.62, b=243.12)',
   explanation:
     'Válido para temperatura entre -45 °C e 60 °C e umidade relativa entre 0% (exclusivo) e 100%.',
-  result: 'T = 24 °C, UR = 40%  ⇒  Td = 9.56 °C',
+  result: 'T = 24 °C, UR = 40%  ⇒  Td = 9,56 °C',
 };
 
 const SIGNED_KEYBOARD = Platform.select({
@@ -891,22 +891,22 @@ export default function PontoDeOrvalhoScreen() {
               <View style={styles.extraPanel}>
                 <Text style={styles.extraTitle}>Resumo psicrométrico</Text>
                 <Text style={styles.detailLine}>
-                  Temperatura do ar (T): {result.temperatura} °C
+                  Temperatura do ar (T): {formatResult(result.temperatura)} °C
                 </Text>
                 <Text style={styles.detailLine}>
-                  Umidade relativa (UR): {result.umidadeRelativa} %
+                  Umidade relativa (UR): {formatResult(result.umidadeRelativa)} %
                 </Text>
                 <Text style={styles.detailLine}>
-                  Ponto de orvalho (Td): {result.pontoOrvalho} °C (preciso:{' '}
-                  {result.pontoOrvalhoPreciso} °C)
+                  Ponto de orvalho (Td): {formatResult(result.pontoOrvalho)} °C (preciso:{' '}
+                  {formatResult(result.pontoOrvalhoPreciso)} °C)
                 </Text>
                 <Text style={styles.detailLine}>
-                  Depressão (T − Td): {result.diferencaOrvalho} °C
+                  Depressão (T − Td): {formatResult(result.diferencaOrvalho)} °C
                 </Text>
                 {result.constantes ? (
                   <Text style={styles.detailMuted}>
-                    Constantes de Magnus: a = {result.constantes.a}, b ={' '}
-                    {result.constantes.b}
+                    Constantes de Magnus: a = {formatResult(result.constantes.a)}, b ={' '}
+                    {formatResult(result.constantes.b)}
                   </Text>
                 ) : null}
               </View>
