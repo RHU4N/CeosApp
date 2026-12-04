@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, shadow } from '../constants/theme';
+import { formatResult } from '../domain/formatResult';
 
 export function parseNumericInput(raw) {
   if (typeof raw === 'number') {
@@ -45,7 +46,7 @@ export function MathApiResultCard({
           ) : null}
         </View>
         <Text selectable style={styles.resultValue}>
-          {String(result.resultado ?? '')}
+          {result.resultado == null || result.resultado === '' ? '' : formatResult(result.resultado)}
         </Text>
         {result.unidade ? (
           <Text style={styles.unit}>Unidade principal: {result.unidade}</Text>
@@ -70,7 +71,7 @@ export function MathApiResultCard({
             <View style={styles.variablesList}>
               {variableEntries.map(([key, value]) => (
                 <Text key={key} selectable style={styles.text}>
-                  • {key}: {String(value)}
+                  • {key}: {formatResult(value)}
                 </Text>
               ))}
             </View>
