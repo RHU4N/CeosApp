@@ -36,7 +36,7 @@ export function CalculationTypeSelector({ label, value, options, onChange, disab
           <ScrollView contentContainerStyle={styles.optionList} showsVerticalScrollIndicator>
           {options.map((option) => {
             const active = option.value === value;
-            return <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => select(option.value)} style={[styles.option, active && { backgroundColor: theme.soft }]}>
+            return <Pressable key={option.value} accessibilityRole="radio" accessibilityLabel={option.label} accessibilityState={{ selected: active }} onPress={() => select(option.value)} style={[styles.option, active && { backgroundColor: theme.soft }]}>
               <Text style={[styles.optionText, active && { color: theme.dark }]}>{option.label}</Text>
               {active ? <Text style={{ color: theme.color }}>✓</Text> : null}
             </Pressable>;

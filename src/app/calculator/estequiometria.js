@@ -651,6 +651,7 @@ export default function EstequiometriaScreen() {
                       {reactants.length > 1 ? (
                         <Pressable
                           accessibilityRole="button"
+                          accessibilityLabel={`Remover reagente ${index + 1}`}
                           onPress={() => {
                             setReactants((prev) =>
                               prev.filter((item) => item.id !== row.id),

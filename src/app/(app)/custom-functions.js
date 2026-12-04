@@ -627,6 +627,7 @@ export default function CustomFunctionsScreen() {
                       </Text>
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Remover parâmetro ${index + 1}`}
                         onPress={() =>
                           setParamRows((prev) =>
                             prev.filter((item) => item.id !== row.id),
@@ -669,6 +670,7 @@ export default function CustomFunctionsScreen() {
                     <View style={styles.rowBetween}>
                       <Text style={styles.switchLabel}>Obrigatório</Text>
                       <Switch
+                        accessibilityLabel={`Parâmetro ${index + 1} obrigatório`}
                         value={row.obrigatorio !== false}
                         onValueChange={(val) =>
                           setParamRows((prev) =>
@@ -824,6 +826,7 @@ export default function CustomFunctionsScreen() {
                     <View style={styles.itemActions}>
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Executar ${item.nome}`}
                         onPress={() => openExecution(item)}
                         style={[styles.actionBtn, styles.execBtn]}
                       >
@@ -832,6 +835,7 @@ export default function CustomFunctionsScreen() {
 
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Editar ${item.nome}`}
                         onPress={() => startEdit(item)}
                         style={[styles.actionBtn, styles.editBtn]}
                       >
@@ -853,6 +857,7 @@ export default function CustomFunctionsScreen() {
 
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Excluir ${item.nome}`}
                         onPress={() => remove(item)}
                         style={[styles.actionBtn, styles.deleteBtn]}
                       >
