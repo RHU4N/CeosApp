@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     borderColor: colors.chemistry,
   },
   filterText: { color: colors.text, fontWeight: '700' },
-  filterTextActive: { color: '#FFF' },
+  filterTextActive: { color: colors.white },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: undefined,
     aspectRatio: 4 / 3,
-    backgroundColor: '#F5F7FA',
+    backgroundColor: colors.surfaceMuted,
   },
   cardBody: { flex: 1, gap: 7, padding: 12, justifyContent: 'space-between' },
   subareaBadge: {

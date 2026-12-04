@@ -20,7 +20,7 @@ function load(relative, dependencies = {}) {
   });
   const module = { exports: {} };
   new Function("require", "module", "exports", code)(
-    (name) => dependencies[name] || require(name.startsWith('.') ? path.resolve(path.dirname(filename), name) : name),
+    (name) => dependencies[name] || (name.startsWith('.') ? load(path.relative(path.join(__dirname, '..'), path.resolve(path.dirname(filename), name.endsWith('.js') ? name : name + '.js'))) : require(name)),
     module,
     module.exports,
   );

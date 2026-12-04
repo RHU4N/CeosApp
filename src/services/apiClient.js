@@ -1,3 +1,5 @@
+import { httpErrorMessage } from "./httpErrorMessage";
+
 let accessToken = null;
 let unauthorizedHandler = null;
 let refreshHandler = null;
@@ -150,10 +152,7 @@ export async function request(
       }
     }
     const error = new ApiError(
-      payload?.error?.message ||
-        payload?.error ||
-        payload?.message ||
-        "Não foi possível concluir a solicitação.",
+      httpErrorMessage(response.status, payload),
       response.status,
       payload?.error?.code,
       payload?.error?.field,

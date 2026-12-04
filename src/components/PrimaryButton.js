@@ -12,7 +12,7 @@ export function PrimaryButton({ title, onPress, loading, disabled, variant = 'pr
       style={({ pressed }) => [styles.button, styles[variant], variant === 'primary' && { backgroundColor: color }, variant === 'outline' && { borderColor: color }, inactive && styles.disabled, pressed && !inactive && styles.pressed, style]}
     >
       {variant === 'primary' && !inactive ? <LinearGradient pointerEvents="none" colors={[color, darkColor]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.gradient} /> : null}
-      {loading ? <ActivityIndicator color={variant === 'outline' ? color : '#FFFFFF'} /> : <Text style={[styles.label, variant === 'outline' && { color }]}>{title}</Text>}
+      {loading ? <ActivityIndicator color={variant === 'outline' ? color : colors.white} /> : <Text style={[styles.label, variant === 'outline' && { color }]}>{title}</Text>}
     </Pressable>
   );
 }
@@ -23,6 +23,6 @@ const styles = StyleSheet.create({
   outline: { backgroundColor: colors.surface, borderWidth: 1 },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
-  label: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  label: { color: colors.white, fontSize: 16, fontWeight: '700' },
   gradient: { ...StyleSheet.absoluteFillObject, borderRadius: 12 },
 });

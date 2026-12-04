@@ -45,10 +45,10 @@ const SIGNED_KEYBOARD = Platform.select({
 });
 
 const PROCESS_BADGES = {
-  endotermico: { label: 'Endotérmico (absorve)', bg: '#FFF1E8', color: '#B54708' },
-  exotermico: { label: 'Exotérmico (libera)', bg: '#FEF3F2', color: '#B42318' },
-  isotermico: { label: 'Isotérmico', bg: '#F1EEFF', color: '#5A3BFD' },
-  atermico: { label: 'Atérmico (ΔH = 0)', bg: '#F1EEFF', color: '#5A3BFD' },
+  endotermico: { label: 'Endotérmico (absorve)', bg: colors.mathSoft, color: colors.mathDark },
+  exotermico: { label: 'Exotérmico (libera)', bg: colors.dangerSoft, color: colors.danger },
+  isotermico: { label: 'Isotérmico', bg: colors.primarySoft, color: colors.primaryDark },
+  atermico: { label: 'Atérmico (ΔH = 0)', bg: colors.primarySoft, color: colors.primaryDark },
 };
 
 const GUIDES = {
@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     gap: 10,
-    backgroundColor: '#FCFBFE',
+    backgroundColor: colors.surfaceTintLight,
   },
   dynamicTitle: { color: colors.text, fontWeight: '800', fontSize: 13 },
   removeLink: { color: colors.danger, fontWeight: '700', fontSize: 13 },
