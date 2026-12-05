@@ -142,7 +142,7 @@ export default function TermoquimicaScreen() {
     if (type === 'calor-sensivel') {
       setHeatInputMode('temperaturas');
       setMassa('200');
-      setCalorEspecifico('4.18');
+      setCalorEspecifico('4,18');
       setTemperaturaInicial('20');
       setTemperaturaFinal('30');
       setDeltaT('');
@@ -152,34 +152,34 @@ export default function TermoquimicaScreen() {
       setUnidadeCalor('J');
       setCalor('8360');
       setMassa('200');
-      setCalorEspecifico('4.18');
+      setCalorEspecifico('4,18');
       setTemperaturaInicial('20');
       return;
     }
     if (type === 'entalpia-reacao') {
       if (enthalpyMode === 'molar') {
-        setEntalpiaMolar('-890.3');
+        setEntalpiaMolar('-890,3');
         setMoles('2');
       } else {
         setEnthalpyMode('padrao');
-        setEntalpiaProdutos('-393.5');
+        setEntalpiaProdutos('-393,5');
         setEntalpiaReagentes('0');
       }
       return;
     }
     if (type === 'entalpia-formacao') {
       setReagentesList([
-        createSpeciesRow('CH4', '1', '-74.8'),
+        createSpeciesRow('CH4', '1', '-74,8'),
         createSpeciesRow('O2', '2', '0'),
       ]);
       setProdutosList([
-        createSpeciesRow('CO2', '1', '-393.5'),
-        createSpeciesRow('H2O', '2', '-285.8'),
+        createSpeciesRow('CO2', '1', '-393,5'),
+        createSpeciesRow('H2O', '2', '-285,8'),
       ]);
       return;
     }
     setClassifyMode('deltaH');
-    setDeltaHInput('-285.8');
+    setDeltaHInput('-285,8');
     setCalorClassifyInput('');
   }
 

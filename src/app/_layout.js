@@ -15,16 +15,8 @@ function NavigationGate() {
 
   useEffect(() => {
     if (isLoading) return;
-    const privateScreens = ['history', 'profile', 'favorites', 'custom-functions', 'iot'];
-    const isPrivateScreen = segments[0] === '(app)' && privateScreens.includes(segments[1]);
-
-    // A área de estudos é pública, como na versão web. Só os dados pessoais
-    // precisam de sessão: histórico, perfil e itens salvos.
-    if (!user && isPrivateScreen) {
-      router.replace('/login');
-      return;
-    }
-
+    // As telas com dados da conta são protegidas no layout (app) com Tabs.Protected; o Perfil sem sessão mostra o
+    // convite para entrar. Não redirecionar aqui: trocar de rota enquanto a tela privada monta derrubava o app.
     // Evita que a rota raiz, que não tem uma tela própria, fique em branco.
     if (segments.length === 0 || segments[0] === 'index') router.replace('/(app)');
   }, [isLoading, user, segments, router]);
