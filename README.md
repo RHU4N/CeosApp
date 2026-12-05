@@ -4,11 +4,10 @@ Aplicativo Android do **CEOS — Calculadora Universal**, projeto integrador da 
 Native e Expo. Oferece as mesmas 12 calculadoras da versão web, a conta de usuário (histórico, favoritos e
 funções personalizadas) e o painel IoT, consumindo as APIs publicadas na Azure.
 
-**Download do APK (versão validada 1.0.3):**
-https://github.com/RHU4N/CeosApp/releases/download/v1.0.3/CEOS-Android.apk
-([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.3); as versões
-[1.0.2](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.2) e [1.0.1](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1)
-continuam disponíveis)
+**Download do APK (versão validada 1.0.4):**
+https://github.com/RHU4N/CeosApp/releases/download/v1.0.4/CEOS-Android.apk
+([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.4); as versões anteriores continuam
+disponíveis na página de releases)
 
 ## Papel no ecossistema CEOS
 
@@ -121,7 +120,7 @@ Resultados em 28/11/2026: lint sem erros, 35 testes aprovados e `expo-doctor` 21
 
 ## Geração do APK
 
-Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.3, `versionCode` 4, em `app.json`).
+Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.4, `versionCode` 5, em `app.json`).
 
 **Build local** (o método usado na release publicada):
 
@@ -137,12 +136,23 @@ de `eas.json` gera APK de distribuição interna.
 
 Sobre a assinatura da release publicada:
 
-- os APKs 1.0.1, 1.0.2 e 1.0.3 foram assinados com a mesma chave de depuração local, para distribuição interna e
+- os APKs 1.0.1 a 1.0.4 foram assinados com a mesma chave de depuração local, para distribuição interna e
   acadêmica; por isso cada versão instala por cima da anterior;
 - não há keystore versionada no repositório;
 - uma publicação em loja exigiria uma chave de upload própria.
 
 ## Validação da versão publicada
+
+**1.0.4** (commit `a9478ba`, árvore idêntica à tag `v1.0.4`; SHA-256
+`f8e0638c675d9fb89591d54c934d9e2f629b8be6665d0536d1d1d459d9220e8d`): validada em 05/12/2026 num emulador Android 17,
+instalada por cima da 1.0.3, com contas descartáveis criadas pelo próprio app e excluídas ao final.
+
+- **Conta:** *Criar conta grátis* no Início, no login e no Perfil; depois do cadastro, o login abre com o e-mail
+  preenchido e "Conta criada!".
+- **Favoritos e funções:** atalhos *Favoritos*, *Minhas funções* e *Histórico* no Início; o cartão *Funções
+  Personalizadas* vem primeiro em Calcular; favoritar calculadora e função; criar e executar função com vírgula.
+- **Regressão:** "Sair da conta", links privados sem sessão e calculadoras com vírgula, sem erro fatal.
+- **Publicação:** o APK baixado da release tem o mesmo SHA-256.
 
 **1.0.3** (commit `7d37da3`, árvore idêntica à tag `v1.0.3`; SHA-256
 `82ab6f5fa775e2b7ec24145a6ec864f4e65dff9ceecd7297923d1c8121d81bce`): validada em 04/12/2026 num emulador Android 17,
