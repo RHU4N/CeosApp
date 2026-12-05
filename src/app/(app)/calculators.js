@@ -46,7 +46,7 @@ export default function CalculatorsScreen() {
 
     return byArea.filter((item) => {
       const haystack = normalizeText(
-        `${item.title} ${item.detail} ${item.subarea || ''} ${getArea(item.area)?.title || ''}`,
+        `${item.title} ${item.detail} ${item.subarea || ''} ${getArea(item.area).title}`,
       );
       return haystack.includes(normalizedQuery);
     });

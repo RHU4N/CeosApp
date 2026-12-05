@@ -29,17 +29,73 @@
     "ios": "expo start --port 8082 --ios",
     "web": "expo start --port 8082 --web",
     "lint": "eslint .",
-    "test": "node --test tests/**/*.test.cjs"
+    "test": "node scripts/run-tests.cjs"
   },
   "private": true,
   "devDependencies": {
     "eslint": "^9.0.0",
-    "eslint-config-expo": "~57.0.2"
+    "eslint-config-expo": "~57.0.2",
+    "@testing-library/react-native": "^13.3.3",
+    "jest": "~29.7.0",
+    "jest-expo": "~57.0.6",
+    "react-test-renderer": "19.2.3"
   },
   "overrides": {
     "query-string": {
       "decode-uri-component": "$decode-uri-component"
     },
     "minimatch@^10": "^11.0.1"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testMatch": [
+      "<rootDir>/__tests__/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "App.js",
+      "index.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      },
+      "./src/app/?app?/custom-functions.js": {
+        "statements": 19,
+        "branches": 8,
+        "functions": 6,
+        "lines": 19
+      },
+      "./src/app/?app?/iot.js": {
+        "statements": 32,
+        "branches": 19,
+        "functions": 17,
+        "lines": 33
+      },
+      "./src/app/calculator/estequiometria.js": {
+        "statements": 31,
+        "branches": 16,
+        "functions": 18,
+        "lines": 33
+      },
+      "./src/app/calculator/ponto-de-orvalho.js": {
+        "statements": 29,
+        "branches": 8,
+        "functions": 23,
+        "lines": 31
+      },
+      "./src/app/calculator/termoquimica.js": {
+        "statements": 37,
+        "branches": 19,
+        "functions": 17,
+        "lines": 39
+      }
+    },
+    "moduleNameMapper": {
+      "^expo-modules-core(/.*)?$": "<rootDir>/node_modules/expo/node_modules/expo-modules-core$1"
+    }
   }
 }
