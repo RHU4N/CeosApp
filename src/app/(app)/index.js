@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '../../components/Screen';
 import { CeosFooter } from '../../components/CeosFooter';
 import { AppIcon } from '../../components/AppIcon';
+import { AccountShortcuts } from '../../components/AccountShortcuts';
 import { colors, shadow } from '../../constants/theme';
 import { areas } from '../../constants/calculatorCatalog';
 
@@ -13,6 +14,7 @@ export default function HomeScreen() {
   function openArea(area) { router.push({ pathname: '/(app)/calculators', params: { area: area.key } }); }
   return <Screen><ScrollView contentContainerStyle={styles.content}>
     <LinearGradient colors={['#FFFF01', '#FF8C00']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.banner}><Text style={styles.bannerTitle}>Torne-se Premium! Veja nossos planos</Text><Pressable accessibilityRole="button" accessibilityLabel="Saiba mais sobre os planos" onPress={() => Alert.alert('Planos', 'Os planos estarão disponíveis em breve.')} style={styles.bannerButton}><Text style={styles.bannerButtonText}>Saiba Mais</Text></Pressable></LinearGradient>
+    <AccountShortcuts />
     <View style={styles.hero}><View style={styles.intro}><Text style={styles.heroTitle}>Descubra mais sobre{`\n`}<Text style={styles.math}>Matemática</Text>, <Text style={styles.physics}>Física</Text> e{`\n`}<Text style={styles.chemistry}>Química</Text> com <Text style={styles.ceos}>Céos</Text></Text><Text style={styles.description}>Facilitamos seus estudos de Física, Química e Matemática com uma ampla coleção de fórmulas e ferramentas interativas para cálculos rápidos e precisos. Seja para resolver exercícios, revisar conceitos ou aprofundar seu conhecimento, o Céos oferece uma experiência intuitiva e prática.</Text></View>
       <View style={styles.tools}><Text style={styles.toolsTitle}>Conheça nossas ferramentas</Text>{areas.map((area) => <Pressable key={area.key} accessibilityRole="button" onPress={() => openArea(area)} style={({ pressed }) => [styles.tool, { borderColor: area.color }, pressed && styles.pressed]}><AppIcon name={subjectIcon[area.key]} color={area.color} size={25} /><Text style={[styles.toolText, { color: area.color }]}>{area.title}</Text></Pressable>)}</View>
     </View>

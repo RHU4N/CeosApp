@@ -26,6 +26,7 @@ import { Screen } from '../../components/Screen';
 import { colors, getAreaTheme, shadow } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { extractFormulaVariables } from '../../domain/customFunctions/formulaVariables';
+import { localizeDecimals } from '../../domain/formatResult';
 import { userDataService } from '../../services/userDataService';
 
 const CATEGORIES = [
@@ -765,7 +766,7 @@ export default function CustomFunctionsScreen() {
                   </Text>
                   {execResult.substituicao ? (
                     <Text selectable style={styles.execSub}>
-                      Substituição: {execResult.substituicao}
+                      Substituição: {localizeDecimals(execResult.substituicao)}
                     </Text>
                   ) : null}
                   <Text style={styles.execUses}>

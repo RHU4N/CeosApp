@@ -58,8 +58,10 @@ export default function RegisterScreen() {
     }
     setLoading(true);
     try {
-      await authService.register(registrationPayload(form));
-      router.replace('/login');
+      const payload = registrationPayload(form);
+      await authService.register(payload);
+      // O login abre com o e-mail preenchido e a confirmação de que a conta foi criada.
+      router.replace({ pathname: '/login', params: { email: payload.email, cadastro: '1' } });
     } catch (nextError) {
       // Os dados digitados são mantidos; se a API indicar o campo, o erro aparece nele.
       const field = apiField(nextError?.field || nextError?.details?.field);
