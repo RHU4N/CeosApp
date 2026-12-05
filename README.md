@@ -4,9 +4,10 @@ Aplicativo Android do **CEOS — Calculadora Universal**, projeto integrador da 
 Native e Expo. Oferece as mesmas 12 calculadoras da versão web, a conta de usuário (histórico, favoritos e
 funções personalizadas) e o painel IoT, consumindo as APIs publicadas na Azure.
 
-**Download do APK (versão validada 1.0.1):**
-https://github.com/RHU4N/CeosApp/releases/download/v1.0.1/CEOS-Android.apk
-([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1))
+**Download do APK (versão validada 1.0.2):**
+https://github.com/RHU4N/CeosApp/releases/download/v1.0.2/CEOS-Android.apk
+([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.2); a
+[1.0.1](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1) continua disponível)
 
 ## Papel no ecossistema CEOS
 
@@ -119,7 +120,7 @@ Resultados em 28/11/2026: lint sem erros, 35 testes aprovados e `expo-doctor` 21
 
 ## Geração do APK
 
-Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.1, `versionCode` 2, em `app.json`).
+Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.2, `versionCode` 3, em `app.json`).
 
 **Build local** (o método usado na release publicada):
 
@@ -135,29 +136,40 @@ de `eas.json` gera APK de distribuição interna.
 
 Sobre a assinatura da release publicada:
 
-- o APK 1.0.1 foi assinado com a chave de depuração local, para distribuição interna e acadêmica;
+- os APKs 1.0.1 e 1.0.2 foram assinados com a mesma chave de depuração local, para distribuição interna e
+  acadêmica; por isso a 1.0.2 instala por cima da 1.0.1;
 - não há keystore versionada no repositório;
 - uma publicação em loja exigiria uma chave de upload própria.
 
 ## Validação da versão publicada
 
-Em 28/11/2026, o APK baixado da release (SHA-256
-`4f76c19ddd2ac818c32436c364b9430423c2ad26ab2644deadeaa765062183e4`) foi testado num emulador Android 17:
+**1.0.2** (commit `03f8bb3`, SHA-256 `5269db5c218f9f90035c7ca05f2f2d67595b8ae4143ff35063fab1b82c21dab3`):
+homologada em 04/12/2026 num emulador Android 17, instalada por cima da 1.0.1.
 
+- **Calculadoras:** as 12 foram conferidas com casos válidos, vírgula decimal, campos vazios e entradas inválidas.
+- **Conta:** os testes usaram uma conta descartável, autorizada e excluída ao final:
+  - login, e login inválido recusado;
+  - sessão mantida ao reabrir o app;
+  - cálculo salvo no histórico e visível na Web;
+  - histórico da Web visível no app;
+  - Meu IoT com dispositivos, medições e notificações.
+- **Publicação:** o APK baixado da release tem o mesmo SHA-256.
+
+**1.0.1** (28/11/2026, SHA-256 `4f76c19ddd2ac818c32436c364b9430423c2ad26ab2644deadeaa765062183e4`):
 - instalou e abriu sem falhas;
 - calculou pela MathAPI de produção;
 - exibiu as mensagens de erro da API;
 - contém apenas as URLs HTTPS de produção.
-
-Os fluxos com conta real dentro do APK não foram exercitados nessa data, porque a política do projeto proíbe
-criar usuários em produção para teste. Esses fluxos são cobertos pelos testes de integração e de paridade da
-LoginAPICeos.
 
 ## Limitações conhecidas
 
 - Apenas Android foi validado. O projeto Expo pode ser executado em iOS, mas não houve build nem teste em iOS.
 - A recuperação de senha por e-mail não está disponível, porque a API não tem essa rota.
 - Aplicativos já instalados só mudam de API com uma nova versão: as URLs são incorporadas ao bundle.
+- Sem sessão e com o app já aberto, um link externo `ceosapp://` para uma tela privada (histórico, perfil ou
+  favoritos) fecha o app. O erro é do Fabric: "The specified child already has a parent". Ele vem do
+  redirecionamento ao login enquanto a tela monta e também ocorre na 1.0.1. Pelo uso normal (menu e abas), as
+  telas privadas só aparecem com sessão.
 - `npm audit` aponta vulnerabilidades moderadas em `minimatch`, usado por ferramentas de build do Expo. Não fazem
   parte do APK, e a correção sugerida rebaixaria o Expo.
 
