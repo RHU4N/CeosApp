@@ -135,6 +135,38 @@ export default function CalculatorsScreen() {
         </ScrollView>
 
         <View style={styles.grid}>
+          {/* Funções do usuário primeiro: no fim da lista, depois das 12 calculadoras, ninguém achava. */}
+          {showCustomFunctionsShortcut ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/(app)/custom-functions')}
+              style={({ pressed }) => [
+                styles.card,
+                styles.customCard,
+                pressed && styles.pressed,
+              ]}
+            >
+              <View style={styles.customIconBox}>
+                <Text style={styles.customIcon}>ƒ(x)</Text>
+              </View>
+              <View style={styles.cardBody}>
+                <View style={[styles.subareaBadge, styles.customBadge]}>
+                  <Text style={styles.customBadgeText}>
+                    {user ? 'Minha conta' : 'Requer login'}
+                  </Text>
+                </View>
+                <Text style={[styles.cardTitle, { color: colors.primaryDark }]}>
+                  Funções Personalizadas
+                </Text>
+                <Text style={styles.cardDetail}>
+                  Crie, valide e execute suas próprias fórmulas no CEOS.
+                </Text>
+                <Text style={[styles.open, { color: colors.primaryDark }]}>
+                  {user ? 'Abrir funções ›' : 'Entrar e abrir ›'}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
           {visible.map((item) => {
             const area = getArea(item.area);
             const areaTheme = getAreaTheme(item.area);
@@ -194,37 +226,6 @@ export default function CalculatorsScreen() {
             );
           })}
 
-          {showCustomFunctionsShortcut ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(app)/custom-functions')}
-              style={({ pressed }) => [
-                styles.card,
-                styles.customCard,
-                pressed && styles.pressed,
-              ]}
-            >
-              <View style={styles.customIconBox}>
-                <Text style={styles.customIcon}>ƒ(x)</Text>
-              </View>
-              <View style={styles.cardBody}>
-                <View style={[styles.subareaBadge, styles.customBadge]}>
-                  <Text style={styles.customBadgeText}>
-                    {user ? 'Minha conta' : 'Requer login'}
-                  </Text>
-                </View>
-                <Text style={[styles.cardTitle, { color: colors.primaryDark }]}>
-                  Funções Personalizadas
-                </Text>
-                <Text style={styles.cardDetail}>
-                  Crie, valide e execute suas próprias fórmulas no CEOS.
-                </Text>
-                <Text style={[styles.open, { color: colors.primaryDark }]}>
-                  {user ? 'Abrir funções ›' : 'Entrar e abrir ›'}
-                </Text>
-              </View>
-            </Pressable>
-          ) : null}
         </View>
 
         {!visible.length && !showCustomFunctionsShortcut ? (
