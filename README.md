@@ -4,10 +4,11 @@ Aplicativo Android do **CEOS — Calculadora Universal**, projeto integrador da 
 Native e Expo. Oferece as mesmas 12 calculadoras da versão web, a conta de usuário (histórico, favoritos e
 funções personalizadas) e o painel IoT, consumindo as APIs publicadas na Azure.
 
-**Download do APK (versão validada 1.0.2):**
-https://github.com/RHU4N/CeosApp/releases/download/v1.0.2/CEOS-Android.apk
-([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.2); a
-[1.0.1](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1) continua disponível)
+**Download do APK (versão validada 1.0.3):**
+https://github.com/RHU4N/CeosApp/releases/download/v1.0.3/CEOS-Android.apk
+([página da release](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.3); as versões
+[1.0.2](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.2) e [1.0.1](https://github.com/RHU4N/CeosApp/releases/tag/v1.0.1)
+continuam disponíveis)
 
 ## Papel no ecossistema CEOS
 
@@ -120,7 +121,7 @@ Resultados em 28/11/2026: lint sem erros, 35 testes aprovados e `expo-doctor` 21
 
 ## Geração do APK
 
-Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.2, `versionCode` 3, em `app.json`).
+Identificador Android: `com.rhu4n.ceosapp` (versão 1.0.3, `versionCode` 4, em `app.json`).
 
 **Build local** (o método usado na release publicada):
 
@@ -136,12 +137,25 @@ de `eas.json` gera APK de distribuição interna.
 
 Sobre a assinatura da release publicada:
 
-- os APKs 1.0.1 e 1.0.2 foram assinados com a mesma chave de depuração local, para distribuição interna e
-  acadêmica; por isso a 1.0.2 instala por cima da 1.0.1;
+- os APKs 1.0.1, 1.0.2 e 1.0.3 foram assinados com a mesma chave de depuração local, para distribuição interna e
+  acadêmica; por isso cada versão instala por cima da anterior;
 - não há keystore versionada no repositório;
 - uma publicação em loja exigiria uma chave de upload própria.
 
 ## Validação da versão publicada
+
+**1.0.3** (commit `7d37da3`, árvore idêntica à tag `v1.0.3`; SHA-256
+`82ab6f5fa775e2b7ec24145a6ec864f4e65dff9ceecd7297923d1c8121d81bce`): validada em 04/12/2026 num emulador Android 17,
+instalada por cima da 1.0.2.
+
+- **Links para telas privadas:** a reprodução que fechava a 1.0.2 (link `ceosapp://` com o app aberto e sem sessão)
+  não teve nenhuma queda em 24 aberturas. As telas privadas ficam em `Tabs.Protected`, guardadas pela sessão.
+- **Calculadoras:** Função, Estatística, Ponto de Orvalho, Dinâmica, Matrizes, Termoquímica e Estequiometria, com
+  vírgula decimal também no passo a passo.
+- **Conta:** com uma conta descartável, autorizada e excluída ao final: login, cálculo salvo e histórico com nomes
+  legíveis, favoritos, funções personalizadas, "Sair da conta" duas vezes, link privado depois de sair e novo login,
+  sem erro fatal.
+- **Publicação:** o APK baixado da release tem o mesmo SHA-256.
 
 **1.0.2** (commit `03f8bb3`, SHA-256 `5269db5c218f9f90035c7ca05f2f2d67595b8ae4143ff35063fab1b82c21dab3`):
 homologada em 04/12/2026 num emulador Android 17, instalada por cima da 1.0.1.
@@ -166,10 +180,8 @@ homologada em 04/12/2026 num emulador Android 17, instalada por cima da 1.0.1.
 - Apenas Android foi validado. O projeto Expo pode ser executado em iOS, mas não houve build nem teste em iOS.
 - A recuperação de senha por e-mail não está disponível, porque a API não tem essa rota.
 - Aplicativos já instalados só mudam de API com uma nova versão: as URLs são incorporadas ao bundle.
-- Sem sessão e com o app já aberto, um link externo `ceosapp://` para uma tela privada (histórico, perfil ou
-  favoritos) fecha o app. O erro é do Fabric: "The specified child already has a parent". Ele vem do
-  redirecionamento ao login enquanto a tela monta e também ocorre na 1.0.1. Pelo uso normal (menu e abas), as
-  telas privadas só aparecem com sessão.
+- Até a 1.0.2, um link externo `ceosapp://` para uma tela privada, sem sessão e com o app aberto, fechava o app.
+  Corrigido na 1.0.3.
 - `npm audit` aponta vulnerabilidades moderadas em `minimatch`, usado por ferramentas de build do Expo. Não fazem
   parte do APK, e a correção sugerida rebaixaria o Expo.
 
