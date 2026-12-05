@@ -11,8 +11,15 @@ export default function AppTabsLayout() {
   return <Tabs screenOptions={({ route }) => ({ header: () => <CeosHeader />, tabBarActiveTintColor: colors.chemistry, tabBarInactiveTintColor: colors.muted, tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, paddingTop: 4 }, tabBarIcon: ({ color, size }) => tabIcon(route.name, color, size) })}>
     <Tabs.Screen name="index" options={{ title: 'Início', tabBarLabel: 'Início' }} />
     <Tabs.Screen name="calculators" options={{ title: 'Calculadoras', tabBarLabel: 'Calcular' }} />
-    <Tabs.Screen name="history" options={{ href: user ? undefined : null, title: 'Histórico', tabBarLabel: 'Histórico' }} />
-    <Tabs.Screen name="iot" options={{ href: user ? undefined : null, title: 'Meu IoT', tabBarLabel: 'IoT' }} />
+    {/* Telas com dados da conta: sem sessão o navegador não entra nelas (vai para o Início) e, ao sair da conta,
+        tira-as do histórico sozinho. Antes, a tela montava e o NavigationGate redirecionava durante a montagem,
+        o que derrubava o build de release (Fabric: "The specified child already has a parent"). */}
+    <Tabs.Protected guard={!!user}>
+      <Tabs.Screen name="history" options={{ href: user ? undefined : null, title: 'Histórico', tabBarLabel: 'Histórico' }} />
+      <Tabs.Screen name="iot" options={{ href: user ? undefined : null, title: 'Meu IoT', tabBarLabel: 'IoT' }} />
+      <Tabs.Screen name="favorites" options={{ href: null, title: 'Favoritos' }} />
+      <Tabs.Screen name="custom-functions" options={{ href: null, title: 'Funções personalizadas' }} />
+    </Tabs.Protected>
     <Tabs.Screen
       name="profile"
       options={{ title: user ? 'Perfil' : 'Entrar', tabBarLabel: user ? 'Perfil' : 'Entrar' }}
@@ -27,7 +34,5 @@ export default function AppTabsLayout() {
         },
       }}
     />
-    <Tabs.Screen name="favorites" options={{ href: null, title: 'Favoritos' }} />
-    <Tabs.Screen name="custom-functions" options={{ href: null, title: 'Funções personalizadas' }} />
   </Tabs>;
 }
