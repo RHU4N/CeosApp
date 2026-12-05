@@ -44,6 +44,7 @@ export default function RegisterScreen() {
   const focusFirst = (found) => {
     const first = FIELDS.find((field) => found[field]);
     const refs = { nome: nomeRef, email: emailRef, telefone: telefoneRef, senha: senhaRef, confirmarSenha: confirmarSenhaRef };
+    /* istanbul ignore else -- todo campo validado (local ou pela API) está em FIELDS; a guarda evita foco em ref inexistente. */
     if (first) setTimeout(() => refs[first].current?.focus(), 0);
   };
 

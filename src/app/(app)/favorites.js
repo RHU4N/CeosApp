@@ -37,22 +37,20 @@ export default function FavoritesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [localError, setLocalError] = useState('');
 
-  const refreshList = useCallback(
-    async (manual = false) => {
-      if (manual) setRefreshing(true);
-      setLocalError('');
-      try {
-        await refreshFavorites({ silent: manual || favorites.length > 0 });
-      } catch (nextError) {
-        setLocalError(
-          nextError?.message || 'Não foi possível carregar seus favoritos.',
-        );
-      } finally {
-        if (manual) setRefreshing(false);
-      }
-    },
-    [refreshFavorites, favorites.length],
-  );
+  // Puxar para atualizar: a lista atual continua visível (silent) enquanto recarrega.
+  const refreshList = useCallback(async () => {
+    setRefreshing(true);
+    setLocalError('');
+    try {
+      await refreshFavorites({ silent: true });
+    } catch (nextError) {
+      setLocalError(
+        nextError?.message || 'Não foi possível carregar seus favoritos.',
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refreshFavorites]);
 
   useFocusEffect(
     useCallback(() => {
@@ -127,7 +125,7 @@ export default function FavoritesScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => refreshList(true)}
+            onRefresh={refreshList}
           />
         }
         ListHeaderComponent={
