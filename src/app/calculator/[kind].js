@@ -41,7 +41,8 @@ export default function CalculatorDetailScreen() {
   const guide = getCalculationGuide(kind, type);
   function useExample() {
     if (!guide) return;
-    setValues(Object.fromEntries(Object.entries(guide.values).map(([key, value]) => [key, String(value)])));
+    // Números do exemplo entram no campo com vírgula decimal, como a pessoa digitaria (parseDecimal aceita os dois).
+    setValues(Object.fromEntries(Object.entries(guide.values).map(([key, value]) => [key, typeof value === 'number' ? String(value).replace('.', ',') : String(value)])));
     setError('');
     setResult(null); setExplanation(null);
   }

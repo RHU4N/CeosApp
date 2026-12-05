@@ -150,7 +150,7 @@ export default function EstequiometriaScreen() {
     }
     if (type === 'conversao') {
       setDirecao('gramas-para-mols');
-      setQuantidadeConv('36.03');
+      setQuantidadeConv('36,03');
       setFormula('H2O');
       setMassaMolarInput('');
       return;
@@ -159,7 +159,7 @@ export default function EstequiometriaScreen() {
       setEquacao('H2 + O2 -> H2O');
       setEspecieOrigem('O2');
       setEspecieDestino('H2O');
-      setQuantidadeMols('1.5');
+      setQuantidadeMols('1,5');
       return;
     }
     if (type === 'massa-teorica') {
@@ -167,7 +167,7 @@ export default function EstequiometriaScreen() {
       setReagente('H2');
       setProduto('H2O');
       setTheoreticalMode('massa');
-      setTheoreticalAmount('4.032');
+      setTheoreticalAmount('4,032');
       return;
     }
     setEquacao('H2 + O2 -> H2O');

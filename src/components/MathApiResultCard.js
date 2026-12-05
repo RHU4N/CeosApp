@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, shadow } from '../constants/theme';
-import { formatResult } from '../domain/formatResult';
+import { formatResult, localizeDecimals } from '../domain/formatResult';
 
 export function parseNumericInput(raw) {
   if (typeof raw === 'number') {
@@ -82,7 +82,7 @@ export function MathApiResultCard({
           <>
             <Text style={styles.label}>Substituição</Text>
             <Text selectable style={styles.text}>
-              {result.substituicao}
+              {localizeDecimals(result.substituicao)}
             </Text>
           </>
         ) : null}
@@ -92,7 +92,7 @@ export function MathApiResultCard({
             <Text style={styles.label}>Passo a passo</Text>
             {steps.map((step, index) => (
               <Text key={`${index}-${step}`} selectable style={styles.text}>
-                {index + 1}. {step}
+                {index + 1}. {localizeDecimals(step)}
               </Text>
             ))}
           </>
@@ -102,7 +102,7 @@ export function MathApiResultCard({
           <>
             <Text style={styles.label}>Interpretação</Text>
             <Text selectable style={styles.interpretation}>
-              {result.interpretacao}
+              {localizeDecimals(result.interpretacao)}
             </Text>
           </>
         ) : null}

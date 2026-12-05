@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../constants/theme';
+import { localizeDecimals } from '../domain/formatResult';
 import { PrimaryButton } from './PrimaryButton';
 
 export function CalculationGuide({ guide, onUseExample, disabled, theme = { color: colors.primary, soft: colors.primarySoft, dark: colors.primaryDark } }) {
@@ -17,7 +18,7 @@ export function CalculationGuide({ guide, onUseExample, disabled, theme = { colo
       <Text style={[styles.formula, { color: theme.dark }]}>{guide.formula}</Text>
       <Text style={styles.explanation}>{guide.explanation}</Text>
       <Text style={styles.label}>Exemplo</Text>
-      <Text style={styles.example}>{guide.result}</Text>
+      <Text style={styles.example}>{localizeDecimals(guide.result)}</Text>
       <PrimaryButton title="Usar este exemplo" variant="outline" color={theme.color} onPress={() => { onUseExample(); setExpanded(false); }} disabled={disabled} />
     </>}
   </View>;
