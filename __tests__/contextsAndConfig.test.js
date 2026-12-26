@@ -404,13 +404,13 @@ describe('configuração e constantes', () => {
     expect(loadEnv({ os: 'ios', hostUri: '::nao-url::' }).loginApiUrl).toMatch(/^http:\/\//);
     expect(loadEnv({ os: 'ios', hostUri: 'http://[bad' }).loginApiUrl).toBeDefined();
     expect(loadEnv({ os: 'ios', dev: true }).loginApiUrl).toBe('http://localhost:8081');
-    expect(loadEnv({ os: 'ios', dev: false }).loginApiUrl).toBe('https://loginapi-ceos.azurewebsites.net');
-    expect(loadEnv({ os: 'ios', dev: false, login: 'http://localhost:9000/' }).loginApiUrl).toBe('https://loginapi-ceos.azurewebsites.net');
+    expect(loadEnv({ os: 'ios', dev: false }).loginApiUrl).toBe('https://ceos-loginapi.vercel.app');
+    expect(loadEnv({ os: 'ios', dev: false, login: 'http://localhost:9000/' }).loginApiUrl).toBe('https://ceos-loginapi.vercel.app');
     expect(loadEnv({ os: 'web', login: 'https://api.ceos.test/' }).loginApiUrl).toBe('https://api.ceos.test');
     expect(loadEnv({ os: 'web', login: 'nao é url/' }).loginApiUrl).toBe('nao é url');
     expect(loadEnv({ os: 'android', login: 'http://127.0.0.1:9000' }).loginApiUrl).toBe('http://10.0.2.2:9000');
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    loadEnv({ os: 'web', dev: true, login: 'https://loginapi-ceos.azurewebsites.net' });
+    loadEnv({ os: 'web', dev: true, login: 'https://ceos-loginapi.vercel.app' });
     expect(warn).toHaveBeenCalledWith(expect.stringMatching('PRODUÇÃO'));
   });
 

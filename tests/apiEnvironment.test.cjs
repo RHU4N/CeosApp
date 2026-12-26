@@ -24,8 +24,8 @@ function loadEnv({ os = 'android', dev = false, env = {} } = {}) {
 for (const os of ['android', 'ios']) {
   test(`${os} release without overrides uses Azure directly`, () => {
     const urls = loadEnv({ os });
-    assert.equal(urls.loginApiUrl, 'https://loginapi-ceos.azurewebsites.net');
-    assert.equal(urls.mathApiUrl, 'https://mathapi-ceos.azurewebsites.net');
+    assert.equal(urls.loginApiUrl, 'https://ceos-loginapi.vercel.app');
+    assert.equal(urls.mathApiUrl, 'https://ceos-mathapi.vercel.app');
   });
 }
 
@@ -48,6 +48,6 @@ test('production environment declares both Azure URLs', () => {
   const source = fs.readFileSync(path.join(__dirname, '../.env.production'), 'utf8');
   const env = Object.fromEntries(source.split(/\r?\n/).filter(line => line && !line.startsWith('#')).map(line => line.split('=')));
   const urls = loadEnv({ env });
-  assert.equal(urls.loginApiUrl, 'https://loginapi-ceos.azurewebsites.net');
-  assert.equal(urls.mathApiUrl, 'https://mathapi-ceos.azurewebsites.net');
+  assert.equal(urls.loginApiUrl, 'https://ceos-loginapi.vercel.app');
+  assert.equal(urls.mathApiUrl, 'https://ceos-mathapi.vercel.app');
 });
