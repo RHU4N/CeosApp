@@ -52,14 +52,14 @@ function resolveApiUrl(configuredUrl, port, productionUrl) {
 }
 
 export const loginApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081, 'https://loginapi-ceos.azurewebsites.net'),
+  resolveApiUrl(process.env.EXPO_PUBLIC_LOGIN_API_URL, 8081, 'https://ceos-loginapi.vercel.app'),
 );
 
 export const mathApiUrl = withoutTrailingSlash(
-  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://mathapi-ceos.azurewebsites.net'),
+  resolveApiUrl(process.env.EXPO_PUBLIC_MATH_API_URL, 8080, 'https://ceos-mathapi.vercel.app'),
 );
 
-if (__DEV__ && /azurewebsites\.net/i.test(`${loginApiUrl} ${mathApiUrl}`)) {
+if (__DEV__ && /azurewebsites\.net|ceos-(loginapi|mathapi)\.vercel\.app/i.test(`${loginApiUrl} ${mathApiUrl}`)) {
   // Aviso apenas informativo: em desenvolvimento, cadastro/histórico/favoritos gravam dados reais.
   // Use `npm run start:isolated` para trabalhar com APIs locais.
   console.warn('[CEOS] Modo desenvolvimento apontando para a PRODUÇÃO (' + loginApiUrl + '). Use "npm run start:isolated" para não gravar dados reais.');
