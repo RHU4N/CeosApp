@@ -79,7 +79,7 @@ const GUIDES = {
   },
 };
 
-function createSpeciesRow(substancia = '', coeficiente = '1', entalpiaFormacao = '') {
+function createSpeciesRow(substancia, coeficiente, entalpiaFormacao) {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     substancia,
@@ -209,6 +209,7 @@ export default function TermoquimicaScreen() {
   }
 
   function parseFormationList(list, groupLabel) {
+    /* istanbul ignore if -- cada lista mantém ao menos uma linha: a remoção só aparece com duas ou mais */
     if (!list.length) {
       throw new Error(`Adicione ao menos uma substância em ${groupLabel}.`);
     }

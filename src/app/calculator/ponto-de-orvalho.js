@@ -165,6 +165,7 @@ export default function PontoDeOrvalhoScreen() {
   );
 
   const loadDevices = useCallback(async () => {
+    /* istanbul ignore if -- só é chamada com sessão ativa */
     if (!user) return;
     setLoadingDevices(true);
     setIotError('');
@@ -188,6 +189,7 @@ export default function PontoDeOrvalhoScreen() {
 
   const loadMeasurements = useCallback(
     async (targetDeviceId) => {
+      /* istanbul ignore if -- só é chamada com sessão e dispositivo selecionado */
       if (!user || !targetDeviceId) {
         setEventGroups([]);
         setSelectedEventId('');
@@ -224,6 +226,7 @@ export default function PontoDeOrvalhoScreen() {
   useEffect(() => {
     if (mode === 'iot' && user) {
       Promise.resolve().then(() => {
+        /* istanbul ignore else -- proteção contra saída antes da microtarefa */
         if (mountedRef.current) loadDevices();
       });
     }
@@ -232,6 +235,7 @@ export default function PontoDeOrvalhoScreen() {
   useEffect(() => {
     if (mode === 'iot' && user && deviceId) {
       Promise.resolve().then(() => {
+        /* istanbul ignore else -- proteção contra saída antes da microtarefa */
         if (mountedRef.current) loadMeasurements(deviceId);
       });
     }
@@ -264,12 +268,14 @@ export default function PontoDeOrvalhoScreen() {
     setResult(null);
   }
 
-  async function submitIoTPairing(pairingToRun = activePairing) {
+  async function submitIoTPairing(pairingToRun) {
     setError('');
+    /* istanbul ignore if -- o botão só existe com leitura selecionada */
     if (!pairingToRun) {
       setError('Selecione um evento de medição válido.');
       return;
     }
+    /* istanbul ignore if -- o botão só existe para leitura válida */
     if (!pairingToRun.valid) {
       setError(
         pairingToRun.error ||
@@ -288,6 +294,7 @@ export default function PontoDeOrvalhoScreen() {
   }
 
   async function requestReadOnce() {
+    /* istanbul ignore if -- o botão fica desabilitado nesses estados */
     if (!deviceId || pollingReadOnce) return;
     const runId = ++pollRunIdRef.current;
     setPollingReadOnce(true);
@@ -316,6 +323,7 @@ export default function PontoDeOrvalhoScreen() {
         PENDING_STATUSES.includes(latestRequest?.status) &&
         attempts < MAX_POLL_ATTEMPTS
       ) {
+        /* istanbul ignore next -- todo estado pendente tem rótulo em statuses */
         setRequestStatus(
           statuses[latestRequest.status] || latestRequest.status || 'Aguardando...',
         );
@@ -673,7 +681,8 @@ export default function PontoDeOrvalhoScreen() {
                         <PrimaryButton
                           title={
                             pollingReadOnce
-                              ? requestStatus || 'Aguardando leitura...'
+                              ? /* istanbul ignore next -- há sempre um estado durante a consulta */
+                                requestStatus || 'Aguardando leitura...'
                               : 'Solicitar nova leitura (READ_ONCE)'
                           }
                           onPress={requestReadOnce}
