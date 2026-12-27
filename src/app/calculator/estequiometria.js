@@ -293,6 +293,7 @@ export default function EstequiometriaScreen() {
 
     const cleanEq = equacao.trim();
     if (!cleanEq) throw new Error('Informe a equação química.');
+    /* istanbul ignore if -- sempre há ao menos uma linha: a remoção só aparece com duas ou mais */
     if (!reactants.length) {
       throw new Error('Adicione ao menos um reagente.');
     }

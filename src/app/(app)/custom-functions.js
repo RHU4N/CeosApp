@@ -152,6 +152,7 @@ export default function CustomFunctionsScreen() {
     if (match) {
       handledParamIdRef.current = requestedId;
       Promise.resolve().then(() => {
+        /* istanbul ignore else -- guarda contra desmontagem entre o efeito e a microtarefa */
         if (!cancelled) openExecution(match);
       });
       return () => {
@@ -345,6 +346,7 @@ export default function CustomFunctionsScreen() {
   }
 
   async function runExecution() {
+    /* istanbul ignore if -- o botão de calcular só existe com uma função aberta */
     if (!executingItem) return;
     setExecError('');
     setExecResult(null);
